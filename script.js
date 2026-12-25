@@ -1382,7 +1382,7 @@ def category_summary(category: str) -> dict:
     });
   });
 
-  // 8b. Contact Intent Chips, Live Subject Preview & Mailto Sync
+  // 8b. Contact Intent Chips & Background Mailto Subject Sync
   const contactIntentSubjects = {
     internship: "Data Engineering Internship Inquiry",
     collab: "Project Collaboration Inquiry",
@@ -1390,14 +1390,10 @@ def category_summary(category: str) -> dict:
   };
 
   const contactIntentChips = Array.from(document.querySelectorAll("[data-contact-intent]"));
-  const contactSubjectVal = document.getElementById("contact-subject-val");
   const contactMailtoLink = document.getElementById("contact-mailto-link");
 
   const updateContactIntent = (key) => {
     const subject = contactIntentSubjects[key] || contactIntentSubjects.internship;
-    if (contactSubjectVal) {
-      contactSubjectVal.textContent = subject;
-    }
     if (contactMailtoLink) {
       contactMailtoLink.setAttribute(
         "href",
