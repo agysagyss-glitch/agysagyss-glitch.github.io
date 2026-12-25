@@ -1103,6 +1103,18 @@ html.sidebar-collapsed-init .sidebar__meta,
   border-right: 0;
 }
 
+.profile-detail--wide {
+  grid-column: 1 / -1;
+  border-right: 0 !important;
+  border-top: 1px solid var(--border-hairline);
+  border-bottom: 0 !important;
+  background: var(--surface-hover);
+}
+
+.profile-detail--wide[hidden] {
+  display: none;
+}
+
 .profile-detail:nth-last-child(-n + 3) {
   border-bottom: 0;
 }
@@ -1446,8 +1458,11 @@ html.sidebar-collapsed-init .sidebar__meta,
 
 .dag-log__item {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.5rem;
+  gap: 0.45rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
   animation: logLineIn 200ms ease-out both;
 }
 
@@ -1490,6 +1505,11 @@ html.sidebar-collapsed-init .sidebar__meta,
   padding: 1.6rem 1.75rem;
   background: var(--bg-surface);
   align-items: start;
+}
+
+.dag-inspector__details,
+.dag-inspector__code-wrap {
+  min-width: 0;
 }
 
 .dag-inspector__header {
@@ -1630,6 +1650,18 @@ html.sidebar-collapsed-init .sidebar__meta,
   color: var(--text-secondary);
 }
 
+.system-row__telemetry {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: var(--accent);
+}
+
+.system-row__telemetry[hidden] {
+  display: none;
+}
+
 .system-row__stack {
   font-family: var(--font-mono);
   font-size: 0.74rem;
@@ -1679,6 +1711,10 @@ html.sidebar-collapsed-init .sidebar__meta,
 
 .system-drawer.is-open .system-drawer__grid {
   opacity: 1;
+}
+
+.system-drawer__col {
+  min-width: 0;
 }
 
 .system-drawer__label {
@@ -1744,6 +1780,7 @@ html.sidebar-collapsed-init .sidebar__meta,
   text-decoration: none;
   border-bottom: 1px solid var(--accent-border);
   padding-bottom: 1px;
+  word-break: break-word;
   transition: border-color var(--transition);
 }
 
@@ -2441,9 +2478,35 @@ html.sidebar-collapsed-init .sidebar__meta,
 }
 
 @media (max-width: 600px) {
+  .container {
+    padding-inline: 1rem;
+  }
+
+  .dag-canvas {
+    padding: 1.15rem 1rem 1.5rem;
+  }
+
+  .dag-canvas__toolbar {
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .dag-log,
+  .dag-inspector {
+    padding: 1rem;
+  }
+
   .dag-nodes,
   .profile-details-grid {
     grid-template-columns: 1fr;
+  }
+
+  .profile-header,
+  .profile-bio-block,
+  .profile-actions,
+  .contact-direct,
+  .channel-row {
+    padding-inline: 1.15rem;
   }
 
   .profile-detail {
@@ -2451,8 +2514,22 @@ html.sidebar-collapsed-init .sidebar__meta,
     border-bottom: 1px solid var(--border-hairline) !important;
   }
 
+  .profile-detail--wide {
+    border-top: 0 !important;
+  }
+
   .profile-detail:last-child {
     border-bottom: 0 !important;
+  }
+
+  .system-row__trigger {
+    grid-template-columns: 28px minmax(0, 1fr) 18px;
+    gap: 0.65rem;
+    padding: 1.1rem 1rem;
+  }
+
+  .system-drawer__grid {
+    padding: 1.1rem 1rem 1.25rem;
   }
 
   .dock-link__num {

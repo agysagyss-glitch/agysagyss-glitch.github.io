@@ -1066,4 +1066,111 @@ def category_summary(category: str) -> dict:
       }
     }
   });
+
+  // 11. Live GitHub Telemetry (10-min sessionStorage cache, silent offline fallback)
+  const loadGitHubTelemetry = async () => {
+    const CACHE_KEY = "gh_repos_telemetry_v1";
+    const CACHE_TTL_MS = 10 * 60 * 1000;
+    const API_URL =
+      "https://api.github.com/users/agysagyss-glitch/repos?sort=updated&per_page=10";
+
+    const formatRelativeUpdate = (isoDate) => {
+      if (!isoDate) return "";
+      const updatedMs = Date.parse(isoDate);
+      if (Number.isNaN(updatedMs)) return "";
+      const diffHours = Math.max(0, Math.floor((Date.now() - updatedMs) / (60 * 60 * 1000)));
+      if (diffHours < 1) return "Updated <1h ago";
+      if (diffHours < 24) return `Updated ${diffHours}h ago`;
+      const diffDays = Math.floor(diffHours / 24);
+      return `Updated ${diffDays}d ago`;
+    };
+
+    const applyTelemetry = (repos) => {
+      if (!Array.isArray(repos) || repos.length === 0) return;
+
+      const repoMap = new Map();
+      repos.forEach((repo) => {
+        if (repo && typeof repo.name === "string") {
+          repoMap.set(repo.name.toLowerCase(), repo);
+        }
+      });
+
+      document.querySelectorAll(".system-row[data-repo]").forEach((row) => {
+        const key = (row.dataset.repo || "").toLowerCase();
+        const match = repoMap.get(key);
+        const badge = row.querySelector("[data-repo-meta]");
+        if (!match || !badge) return;
+
+        const parts = [];
+        if (match.language) parts.push(match.language);
+        const rel = formatRelativeUpdate(match.pushed_at || match.updated_at);
+        if (rel) parts.push(rel);
+
+        if (parts.length > 0) {
+          badge.textContent = parts.join(" · ");
+          badge.hidden = false;
+        }
+      });
+
+      const ghDetail = document.getElementById("profile-gh-detail");
+      const ghValue = document.getElementById("profile-gh-value");
+      if (ghDetail && ghValue) {
+        const countLabel =
+          repos.length >= 10
+            ? "10+ Public Repos · Live via GitHub API"
+            : `${repos.length} Public Repos · Live via GitHub API`;
+        ghValue.textContent = countLabel;
+        ghDetail.hidden = false;
+      }
+    };
+
+    try {
+      const cachedRaw = sessionStorage.getItem(CACHE_KEY);
+      if (cachedRaw) {
+        const parsed = JSON.parse(cachedRaw);
+        if (
+          parsed &&
+          typeof parsed.timestamp === "number" &&
+          Date.now() - parsed.timestamp < CACHE_TTL_MS &&
+          Array.isArray(parsed.repos)
+        ) {
+          applyTelemetry(parsed.repos);
+          return;
+        }
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+
+    try {
+      const response = await fetch(API_URL, {
+        headers: { Accept: "application/vnd.github+json" },
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (!Array.isArray(data)) return;
+
+      const compact = data.map((repo) => ({
+        name: repo.name,
+        language: repo.language,
+        pushed_at: repo.pushed_at,
+        updated_at: repo.updated_at,
+      }));
+
+      try {
+        sessionStorage.setItem(
+          CACHE_KEY,
+          JSON.stringify({ timestamp: Date.now(), repos: compact })
+        );
+      } catch {
+        // Ignore storage write errors
+      }
+
+      applyTelemetry(compact);
+    } catch {
+      // Fail silently when offline or rate-limited
+    }
+  };
+
+  loadGitHubTelemetry();
 });

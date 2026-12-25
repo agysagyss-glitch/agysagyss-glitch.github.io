@@ -7,6 +7,23 @@
     name="description"
     content="Santhosh AG — 3rd-year B.Tech AI & Data Science undergraduate at SVCE (8.14 CGPA) focused on Python data pipelines, SQL modeling, and FastAPI backends."
   />
+  <meta property="og:title" content="Santhosh AG — Data Engineering &amp; AI Systems Portfolio" />
+  <meta
+    property="og:description"
+    content="3rd-year B.Tech AI & Data Science undergraduate at SVCE (8.14 CGPA) building Python data pipelines, SQL models, and FastAPI backends."
+  />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Santhosh AG — Data Engineering &amp; AI Systems Portfolio" />
+  <meta
+    name="twitter:description"
+    content="3rd-year B.Tech AI & Data Science undergraduate at SVCE (8.14 CGPA) building Python data pipelines, SQL models, and FastAPI backends."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111214'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%232DD4BF' stroke-opacity='0.35' stroke-width='2'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='ui-monospace,monospace' font-weight='700' font-size='25' letter-spacing='-1' fill='%232DD4BF'%3ESG%3C/text%3E%3C/svg%3E"
+  />
   <title>Santhosh AG — Data Engineering &amp; AI Systems</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -485,6 +502,10 @@
                   <dt>Availability</dt>
                   <dd>Remote &amp; On-site Internships</dd>
                 </div>
+                <div class="profile-detail profile-detail--wide" id="profile-gh-detail" hidden>
+                  <dt>GitHub Telemetry</dt>
+                  <dd id="profile-gh-value"></dd>
+                </div>
               </dl>
 
               <div class="profile-actions">
@@ -673,7 +694,7 @@
 
             <div class="systems-index">
               <!-- Project 01 -->
-              <article class="system-row" data-system>
+              <article class="system-row" data-system data-repo="api-data-monitor">
                 <button
                   type="button"
                   class="system-row__trigger"
@@ -686,6 +707,7 @@
                     <p class="system-row__summary">
                       Python ingestion script extracting quantitative market and weather metrics from public REST endpoints into structured CSV and SQLite datasets.
                     </p>
+                    <span class="system-row__telemetry" data-repo-meta hidden></span>
                   </div>
                   <span class="system-row__stack">Python &middot; REST APIs &middot; JSON &middot; CSV &middot; SQLite</span>
                   <span class="system-row__chevron" aria-hidden="true">&#9662;</span>
@@ -730,7 +752,7 @@
               </article>
 
               <!-- Project 02 -->
-              <article class="system-row" data-system>
+              <article class="system-row" data-system data-repo="expense-tracker-api">
                 <button
                   type="button"
                   class="system-row__trigger"
@@ -743,6 +765,7 @@
                     <p class="system-row__summary">
                       Modular FastAPI backend exposing typed CRUD and analytical aggregation endpoints backed by parameterized SQLite queries.
                     </p>
+                    <span class="system-row__telemetry" data-repo-meta hidden></span>
                   </div>
                   <span class="system-row__stack">Python &middot; FastAPI &middot; Pydantic &middot; SQLite &middot; OpenAPI</span>
                   <span class="system-row__chevron" aria-hidden="true">&#9662;</span>
