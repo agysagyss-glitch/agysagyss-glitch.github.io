@@ -508,6 +508,44 @@
                 </div>
               </dl>
 
+              <!-- Compact Engineering Git Log Timeline -->
+              <div class="git-timeline" aria-label="Engineering timeline">
+                <div class="git-timeline__header">
+                  <span class="git-timeline__cmd">git log --oneline --graph</span>
+                  <span class="git-timeline__branch">HEAD -&gt; main</span>
+                </div>
+                <ol class="git-timeline__list">
+                  <li class="git-timeline__item git-timeline__item--head">
+                    <span class="git-timeline__dot" aria-hidden="true"></span>
+                    <div class="git-timeline__body">
+                      <div class="git-timeline__meta">
+                        <span class="git-timeline__year">2026</span>
+                        <span class="git-timeline__badge">HEAD</span>
+                      </div>
+                      <p class="git-timeline__desc">Data Engineering focus, remote internship work &amp; GATE DA 2027 prep</p>
+                    </div>
+                  </li>
+                  <li class="git-timeline__item">
+                    <span class="git-timeline__dot" aria-hidden="true"></span>
+                    <div class="git-timeline__body">
+                      <div class="git-timeline__meta">
+                        <span class="git-timeline__year">2025</span>
+                      </div>
+                      <p class="git-timeline__desc">Built FastAPI, SQLite &amp; Python extraction systems (<code>api-data-monitor</code>, <code>expense-tracker-api</code>) + collegiate hackathons</p>
+                    </div>
+                  </li>
+                  <li class="git-timeline__item">
+                    <span class="git-timeline__dot" aria-hidden="true"></span>
+                    <div class="git-timeline__body">
+                      <div class="git-timeline__meta">
+                        <span class="git-timeline__year">2024</span>
+                      </div>
+                      <p class="git-timeline__desc">Started B.Tech AI &amp; Data Science @ SVCE, Chennai (8.14 CGPA)</p>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+
               <div class="profile-actions">
                 <button
                   type="button"
@@ -715,7 +753,20 @@
 
                 <div class="system-drawer is-open" id="system-drawer-01" aria-hidden="false">
                   <div class="system-drawer__inner">
-                    <div class="system-drawer__grid">
+                    <div class="system-drawer__toolbar">
+                      <span class="system-drawer__mode-caption">SYSTEM SPEC</span>
+                      <div class="drawer-mode-bar">
+                        <div class="segmented-toggle" role="tablist" aria-label="System 01 view format">
+                          <button type="button" class="segmented-toggle__btn is-active" role="tab" aria-selected="true" data-drawer-mode="brief">Brief</button>
+                          <button type="button" class="segmented-toggle__btn" role="tab" aria-selected="false" data-drawer-mode="json">JSON</button>
+                        </div>
+                        <button type="button" class="btn btn--sm btn--outline copy-json-btn" data-copy-json="system-drawer-01" hidden>
+                          <span>Copy JSON</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="system-drawer__grid" data-drawer-panel="brief">
                       <div class="system-drawer__col">
                         <p class="system-drawer__label">Architecture Flow</p>
                         <code class="system-drawer__flow">CoinGecko &amp; Open-Meteo REST APIs &rarr; Schema Validation &amp; Retry Logic &rarr; SQLite &amp; CSV Export</code>
@@ -747,6 +798,10 @@
 2026-11-29T06:35:00Z,ETH,3412.80,28.5,VALID</code></pre>
                       </div>
                     </div>
+
+                    <div class="system-drawer__json" data-drawer-panel="json" hidden>
+                      <pre class="system-drawer__json-pre"><code data-json-output="system-drawer-01"></code></pre>
+                    </div>
                   </div>
                 </div>
               </article>
@@ -773,7 +828,20 @@
 
                 <div class="system-drawer" id="system-drawer-02" aria-hidden="true">
                   <div class="system-drawer__inner">
-                    <div class="system-drawer__grid">
+                    <div class="system-drawer__toolbar">
+                      <span class="system-drawer__mode-caption">SYSTEM SPEC</span>
+                      <div class="drawer-mode-bar">
+                        <div class="segmented-toggle" role="tablist" aria-label="System 02 view format">
+                          <button type="button" class="segmented-toggle__btn is-active" role="tab" aria-selected="true" data-drawer-mode="brief">Brief</button>
+                          <button type="button" class="segmented-toggle__btn" role="tab" aria-selected="false" data-drawer-mode="json">JSON</button>
+                        </div>
+                        <button type="button" class="btn btn--sm btn--outline copy-json-btn" data-copy-json="system-drawer-02" hidden>
+                          <span>Copy JSON</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="system-drawer__grid" data-drawer-panel="brief">
                       <div class="system-drawer__col">
                         <p class="system-drawer__label">Architecture Flow</p>
                         <code class="system-drawer__flow">Client Request &rarr; FastAPI &amp; Pydantic Validation &rarr; Parameterized SQLite Persistence</code>
@@ -808,6 +876,10 @@
 }</code></pre>
                       </div>
                     </div>
+
+                    <div class="system-drawer__json" data-drawer-panel="json" hidden>
+                      <pre class="system-drawer__json-pre"><code data-json-output="system-drawer-02"></code></pre>
+                    </div>
                   </div>
                 </div>
               </article>
@@ -830,25 +902,69 @@
               </div>
             </header>
 
-            <div class="spec-table">
+            <!-- Interactive SQL Query Console -->
+            <div class="sql-console" id="stack-sql-console">
+              <div class="sql-console__bar">
+                <code class="sql-console__query" id="sql-query-preview" aria-live="polite">
+                  <span class="sql-kw">SELECT</span> <span class="sql-op">*</span> <span class="sql-kw">FROM</span> <span class="sql-id">stack</span> <span class="sql-kw">WHERE</span> <span class="sql-id">domain</span> <span class="sql-op">=</span> <span class="sql-str" id="sql-domain-val">'ALL'</span><span class="sql-op">;</span>
+                </code>
+              </div>
+
+              <div class="sql-console__footer">
+                <div class="sql-console__chips" role="group" aria-label="Filter stack by domain">
+                  <button type="button" class="sql-chip is-active" data-sql-domain="ALL" aria-pressed="true">ALL</button>
+                  <button type="button" class="sql-chip" data-sql-domain="Data Pipelines" aria-pressed="false">Data Pipelines</button>
+                  <button type="button" class="sql-chip" data-sql-domain="Backend APIs" aria-pressed="false">Backend APIs</button>
+                  <button type="button" class="sql-chip" data-sql-domain="Databases" aria-pressed="false">Databases</button>
+                  <button type="button" class="sql-chip" data-sql-domain="Core CS" aria-pressed="false">Core CS</button>
+                </div>
+
+                <div class="sql-console__controls">
+                  <span class="sql-query-telemetry" id="stack-query-telemetry" aria-live="polite">12 rows returned &middot; 0.2ms</span>
+                  <div class="segmented-toggle" role="tablist" aria-label="Stack display format">
+                    <button type="button" class="segmented-toggle__btn is-active" role="tab" aria-selected="true" data-stack-view="grid">Grid</button>
+                    <button type="button" class="segmented-toggle__btn" role="tab" aria-selected="false" data-stack-view="table">Table</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="spec-table" id="stack-spec-table">
               <div class="spec-col">
                 <h3 class="spec-col__heading">Data &amp; Pipelines</h3>
                 <dl class="spec-list">
-                  <div class="spec-list__row">
+                  <div class="spec-list__row" data-domains="ALL,Data Pipelines,Databases">
                     <dt>Languages &amp; Data</dt>
-                    <dd>Python, SQL (SQLite), NumPy, Pandas</dd>
+                    <dd>
+                      <span class="spec-item-text">Python, SQL (SQLite), NumPy, Pandas</span>
+                      <div class="spec-lineage">
+                        <button type="button" class="lineage-pill" data-project="api-data-monitor" data-lineage-target="system-drawer-01">
+                          <span>Python</span><span aria-hidden="true">&rarr;</span><span>api-data-monitor</span>
+                        </button>
+                        <button type="button" class="lineage-pill" data-project="expense-tracker-api" data-lineage-target="system-drawer-02">
+                          <span>SQLite</span><span aria-hidden="true">&rarr;</span><span>expense-tracker-api</span>
+                        </button>
+                      </div>
+                    </dd>
                   </div>
-                  <div class="spec-list__row">
+                  <div class="spec-list__row" data-domains="ALL,Data Pipelines">
                     <dt>Extraction &amp; ETL</dt>
-                    <dd>JSON/CSV Parsing, API Data Ingestion, Data Cleaning</dd>
+                    <dd>
+                      <span class="spec-item-text">JSON/CSV Parsing, API Data Ingestion, Data Cleaning</span>
+                      <div class="spec-lineage">
+                        <button type="button" class="lineage-pill" data-project="api-data-monitor" data-lineage-target="system-drawer-01">
+                          <span>REST &amp; JSON/CSV</span><span aria-hidden="true">&rarr;</span><span>api-data-monitor</span>
+                        </button>
+                      </div>
+                    </dd>
                   </div>
-                  <div class="spec-list__row">
+                  <div class="spec-list__row" data-domains="ALL,Data Pipelines,Databases">
                     <dt>Modeling &amp; Analysis</dt>
-                    <dd>Relational Schema Design, Statistical Analysis</dd>
+                    <dd><span class="spec-item-text">Relational Schema Design, Statistical Analysis</span></dd>
                   </div>
-                  <div class="spec-list__row">
+                  <div class="spec-list__row" data-domains="ALL,Data Pipelines">
                     <dt>Reporting</dt>
-                    <dd>Power BI, Tableau, Microsoft Excel, Technical Docs</dd>
+                    <dd><span class="spec-item-text">Power BI, Tableau, Microsoft Excel, Technical Docs</span></dd>
                   </div>
                 </dl>
               </div>
@@ -856,21 +972,42 @@
               <div class="spec-col">
                 <h3 class="spec-col__heading">Backend &amp; Systems</h3>
                 <dl class="spec-list">
-                  <div class="spec-list__row">
+                  <div class="spec-list__row" data-domains="ALL,Backend APIs">
                     <dt>API Frameworks</dt>
-                    <dd>FastAPI, REST APIs, Swagger / OpenAPI</dd>
+                    <dd>
+                      <span class="spec-item-text">FastAPI, REST APIs, Swagger / OpenAPI</span>
+                      <div class="spec-lineage">
+                        <button type="button" class="lineage-pill" data-project="expense-tracker-api" data-lineage-target="system-drawer-02">
+                          <span>FastAPI</span><span aria-hidden="true">&rarr;</span><span>expense-tracker-api</span>
+                        </button>
+                      </div>
+                    </dd>
                   </div>
-                  <div class="spec-list__row">
+                  <div class="spec-list__row" data-domains="ALL,Backend APIs,Data Pipelines">
                     <dt>Validation &amp; AI</dt>
-                    <dd>Pydantic Schema Validation, LLM Prompting &amp; Eval</dd>
+                    <dd>
+                      <span class="spec-item-text">Pydantic Schema Validation, LLM Prompting &amp; Eval</span>
+                      <div class="spec-lineage">
+                        <button type="button" class="lineage-pill" data-project="expense-tracker-api" data-lineage-target="system-drawer-02">
+                          <span>Pydantic</span><span aria-hidden="true">&rarr;</span><span>expense-tracker-api</span>
+                        </button>
+                      </div>
+                    </dd>
                   </div>
-                  <div class="spec-list__row">
+                  <div class="spec-list__row" data-domains="ALL,Backend APIs,Core CS">
                     <dt>Systems Primitives</dt>
-                    <dd>Java Sockets / RPC, Concurrent I/O</dd>
+                    <dd><span class="spec-item-text">Java Sockets / RPC, Concurrent I/O</span></dd>
                   </div>
-                  <div class="spec-list__row">
+                  <div class="spec-list__row" data-domains="ALL,Data Pipelines,Backend APIs">
                     <dt>Workflow Tooling</dt>
-                    <dd>Git, GitHub, VS Code, Jupyter Notebooks</dd>
+                    <dd>
+                      <span class="spec-item-text">Git, GitHub, VS Code, Jupyter Notebooks</span>
+                      <div class="spec-lineage">
+                        <button type="button" class="lineage-pill" data-project="api-data-monitor" data-lineage-target="system-drawer-01">
+                          <span>Git &amp; CLI</span><span aria-hidden="true">&rarr;</span><span>api-data-monitor</span>
+                        </button>
+                      </div>
+                    </dd>
                   </div>
                 </dl>
               </div>
@@ -878,24 +1015,68 @@
               <div class="spec-col">
                 <h3 class="spec-col__heading">Education &amp; Track</h3>
                 <dl class="spec-list">
-                  <div class="spec-list__row">
+                  <div class="spec-list__row" data-domains="ALL,Core CS">
                     <dt>Degree</dt>
-                    <dd>B.Tech AI &amp; Data Science @ SVCE (2024&ndash;2028)</dd>
+                    <dd><span class="spec-item-text">B.Tech AI &amp; Data Science @ SVCE (2024&ndash;2028)</span></dd>
                   </div>
-                  <div class="spec-list__row">
+                  <div class="spec-list__row" data-domains="ALL,Core CS">
                     <dt>Standing</dt>
-                    <dd>8.14 / 10.0 CGPA &middot; 3rd Year Undergraduate</dd>
+                    <dd>
+                      <span class="spec-item-text">8.14 / 10.0 CGPA &middot; 3rd Year Undergraduate</span>
+                      <div class="cgpa-meter" role="progressbar" aria-valuenow="8.14" aria-valuemin="0" aria-valuemax="10" aria-label="CGPA 8.14 out of 10.0">
+                        <span class="cgpa-meter__fill" style="width: 81.4%;"></span>
+                      </div>
+                    </dd>
                   </div>
-                  <div class="spec-list__row">
+                  <div class="spec-list__row" data-domains="ALL,Core CS">
                     <dt>Exam Track</dt>
-                    <dd>GATE DA 2027 Candidate (Data Science &amp; AI)</dd>
+                    <dd>
+                      <span class="spec-item-text">GATE DA 2027 Candidate (Data Science &amp; AI)</span>
+                      <div class="syllabus-wrap">
+                        <button
+                          type="button"
+                          class="syllabus-toggle"
+                          id="gate-syllabus-toggle"
+                          aria-expanded="false"
+                          aria-controls="gate-syllabus-drawer"
+                        >
+                          <span>Syllabus Focus</span>
+                          <span class="syllabus-toggle__chevron" aria-hidden="true">&#9662;</span>
+                        </button>
+                        <div class="syllabus-drawer" id="gate-syllabus-drawer" aria-hidden="true">
+                          <div class="syllabus-drawer__inner">
+                            <p class="syllabus-drawer__list">DBMS &middot; Probability &amp; Stats &middot; Linear Algebra &middot; ML &middot; DSA</p>
+                          </div>
+                        </div>
+                      </div>
+                    </dd>
                   </div>
-                  <div class="spec-list__row">
+                  <div class="spec-list__row" data-domains="ALL,Core CS,Databases">
                     <dt>Coursework &amp; Competitions</dt>
-                    <dd>DBMS, DSA, Probability &amp; ML; Collegiate AI/Data Hackathons</dd>
+                    <dd><span class="spec-item-text">DBMS, DSA, Probability &amp; ML; Collegiate AI/Data Hackathons</span></dd>
                   </div>
                 </dl>
               </div>
+
+              <div class="spec-table__empty" id="stack-sql-empty" hidden>
+                <span>0 rows matched query.</span>
+                <button type="button" class="inline-link" id="stack-sql-reset">Reset WHERE clause</button>
+              </div>
+            </div>
+
+            <!-- SQL Result Table Mode -->
+            <div class="sql-result-wrap" id="stack-sql-table-wrap" hidden>
+              <table class="sql-result-table" aria-label="Filtered technical stack table">
+                <thead>
+                  <tr>
+                    <th scope="col">DOMAIN</th>
+                    <th scope="col">CATEGORY</th>
+                    <th scope="col">STACK</th>
+                    <th scope="col">LINKED PROJECT</th>
+                  </tr>
+                </thead>
+                <tbody id="stack-sql-tbody"></tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -927,6 +1108,18 @@
                   >
                     2024ad0172@svce.ac.in
                   </button>
+
+                  <div class="contact-intents" role="group" aria-label="Select inquiry intent">
+                    <button type="button" class="intent-chip is-active" data-contact-intent="internship" aria-pressed="true">Internship</button>
+                    <button type="button" class="intent-chip" data-contact-intent="collab" aria-pressed="false">Project Collab</button>
+                    <button type="button" class="intent-chip" data-contact-intent="general" aria-pressed="false">General</button>
+                  </div>
+
+                  <div class="contact-subject-preview" aria-live="polite">
+                    <span class="contact-subject-preview__key">SUBJECT:</span>
+                    <span class="contact-subject-preview__val" id="contact-subject-val">Data Engineering Internship Inquiry</span>
+                  </div>
+
                   <div class="contact-direct__actions">
                     <button
                       type="button"
@@ -936,8 +1129,9 @@
                       Copy Email
                     </button>
                     <a
-                      href="mailto:2024ad0172@svce.ac.in"
+                      href="mailto:2024ad0172@svce.ac.in?subject=Data%20Engineering%20Internship%20Inquiry"
                       class="contact-mail-link"
+                      id="contact-mailto-link"
                     >
                       <span>Open Mail</span>
                       <span class="channel-arrow" aria-hidden="true">&#8599;</span>
@@ -945,9 +1139,23 @@
                   </div>
                 </div>
 
-                <p class="contact-direct__status">
-                  Based in Chennai, IN (IST) &middot; Available for remote &amp; on-site roles
-                </p>
+                <dl class="contact-spec" aria-label="Availability details">
+                  <div class="contact-spec__row">
+                    <dt>STATUS</dt>
+                    <dd class="contact-ist-status" id="contact-ist-status" aria-live="polite">
+                      <span class="ist-dot is-active-hours" id="contact-ist-dot" aria-hidden="true"></span>
+                      <span id="contact-ist-label">Active Hours &middot; Chennai (--:-- IST)</span>
+                    </dd>
+                  </div>
+                  <div class="contact-spec__row">
+                    <dt>AVAILABILITY</dt>
+                    <dd>Remote or Chennai &middot; 8&ndash;12 week internships</dd>
+                  </div>
+                  <div class="contact-spec__row">
+                    <dt>TYPICAL REPLY</dt>
+                    <dd>Within 24 hours</dd>
+                  </div>
+                </dl>
               </div>
 
               <div class="contact-channels" aria-label="Direct profiles and resume">

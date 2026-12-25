@@ -2,27 +2,53 @@ document.addEventListener("DOMContentLoaded", () => {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-  // 1. Live Chennai IST Clock
+  // 1. Live Chennai IST Clock & Contact Availability Status
   const clockEls = Array.from(document.querySelectorAll("[data-ist-clock]"));
-  if (clockEls.length > 0) {
-    const formatter = new Intl.DateTimeFormat("en-IN", {
-      timeZone: "Asia/Kolkata",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
+  const contactIstDot = document.getElementById("contact-ist-dot");
+  const contactIstLabel = document.getElementById("contact-ist-label");
+
+  const istTimeFormatter = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  });
+
+  const istShortFormatter = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+
+  const istHourFormatter = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "numeric",
+    hour12: false,
+  });
+
+  const updateClocksAndStatus = () => {
+    const now = new Date();
+    const timeStr = `${istTimeFormatter.format(now)} IST`;
+    clockEls.forEach((el) => {
+      el.textContent = timeStr;
     });
 
-    const updateClocks = () => {
-      const timeStr = `${formatter.format(new Date())} IST`;
-      clockEls.forEach((el) => {
-        el.textContent = timeStr;
-      });
-    };
+    if (contactIstDot && contactIstLabel) {
+      const hour = Number.parseInt(istHourFormatter.format(now), 10);
+      const isActiveHours = hour >= 9 && hour < 22;
+      const shortIst = istShortFormatter.format(now);
+      contactIstDot.classList.toggle("is-active-hours", isActiveHours);
+      contactIstDot.classList.toggle("is-after-hours", !isActiveHours);
+      contactIstLabel.textContent = isActiveHours
+        ? `Active Hours · Chennai (${shortIst} IST)`
+        : "After Hours · Replies next morning (IST)";
+    }
+  };
 
-    updateClocks();
-    window.setInterval(updateClocks, 1000);
-  }
+  updateClocksAndStatus();
+  window.setInterval(updateClocksAndStatus, 1000);
 
   // 2. Gemini-Style Push-Over Sidebar (Desktop) & Slide-Over Drawer (Mobile)
   const workspaceShell = document.getElementById("workspace-shell");
@@ -199,6 +225,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const overviewHeadline = document.querySelector('#overview .hero__headline');
   const scrambleRecords = new WeakMap();
   let activeScrambleFrames = [];
+  let overviewScrambleTimer = null;
 
   const getScrambleNodes = (rootEl) => {
     if (!rootEl) return [];
@@ -239,14 +266,16 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const cancelOverviewScramble = () => {
+    window.clearTimeout(overviewScrambleTimer);
+    overviewScrambleTimer = null;
     activeScrambleFrames.forEach((frameId) => window.cancelAnimationFrame(frameId));
     activeScrambleFrames = [];
     restoreScrambleTarget(overviewEyebrow);
     restoreScrambleTarget(overviewHeadline);
   };
 
-  const scrambleText = (rootEl, duration = 500) => {
-    if (!rootEl || prefersReducedMotion) return;
+  const scrambleText = (rootEl, duration = 700) => {
+    if (!rootEl) return;
     const nodes = getScrambleNodes(rootEl);
     const totalLength = nodes.reduce((sum, entry) => sum + entry.length, 0);
     if (!totalLength) return;
@@ -267,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const elapsed = timestamp - startTime;
       const progress = Math.min(1, elapsed / duration);
       const revealedCount = Math.floor(progress * totalLength);
-      const glyphTick = Math.floor(elapsed / 32);
+      const glyphTick = Math.floor(elapsed / 30);
 
       if (glyphTick !== lastGlyphTick) {
         lastGlyphTick = glyphTick;
@@ -302,11 +331,20 @@ document.addEventListener("DOMContentLoaded", () => {
     activeScrambleFrames.push(initialFrameId);
   };
 
-  const triggerOverviewScramble = () => {
+  const triggerOverviewScramble = ({ delayMs = 0 } = {}) => {
     cancelOverviewScramble();
-    if (prefersReducedMotion) return;
-    scrambleText(overviewEyebrow, 450);
-    scrambleText(overviewHeadline, 650);
+    const run = () => {
+      overviewScrambleTimer = null;
+      if (activeViewKey !== "overview") return;
+      scrambleText(overviewEyebrow, 520);
+      scrambleText(overviewHeadline, 700);
+    };
+
+    if (delayMs > 0) {
+      overviewScrambleTimer = window.setTimeout(run, delayMs);
+    } else {
+      run();
+    }
   };
 
   // Capture original text immediately on init
@@ -323,6 +361,24 @@ document.addEventListener("DOMContentLoaded", () => {
   let viewTransitionTimer = null;
   let viewSettleTimer = null;
   let topbarSweepTimer = null;
+  let pendingLineageDrawerId = null;
+
+  const openSystemDrawer = (drawerId, { scrollIntoView = false } = {}) => {
+    if (!drawerId) return;
+    const drawer = document.getElementById(drawerId);
+    const trigger = document.querySelector(`[aria-controls="${drawerId}"]`);
+    if (!drawer || !trigger) return;
+
+    trigger.setAttribute("aria-expanded", "true");
+    drawer.classList.add("is-open");
+    drawer.setAttribute("aria-hidden", "false");
+
+    if (scrollIntoView) {
+      window.setTimeout(() => {
+        trigger.closest(".system-row")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 220);
+    }
+  };
 
   const triggerTopbarSweep = () => {
     if (!workspaceTopbar) return;
@@ -336,7 +392,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 480);
   };
 
-  const enterViewPane = (targetPane, viewKey, { animate = true } = {}) => {
+  const enterViewPane = (targetPane, viewKey, { animate = true, initialLoad = false } = {}) => {
     cancelOverviewScramble();
 
     viewPanes.forEach((pane) => {
@@ -357,7 +413,7 @@ document.addEventListener("DOMContentLoaded", () => {
       targetPane.classList.add("view-entering");
 
       if (viewKey === "overview") {
-        triggerOverviewScramble();
+        triggerOverviewScramble({ delayMs: initialLoad ? 150 : 0 });
       }
 
       viewSettleTimer = window.setTimeout(() => {
@@ -368,6 +424,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (viewKey === "pipeline" && typeof renderDagSvgFn === "function") {
       window.requestAnimationFrame(() => renderDagSvgFn());
+    }
+
+    if (viewKey === "systems" && pendingLineageDrawerId) {
+      const targetId = pendingLineageDrawerId;
+      pendingLineageDrawerId = null;
+      openSystemDrawer(targetId, { scrollIntoView: true });
     }
   };
 
@@ -448,7 +510,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (immediate || !currentVisiblePane || currentVisiblePane === targetPane) {
-      enterViewPane(targetPane, viewKey, { animate: true });
+      enterViewPane(targetPane, viewKey, { animate: true, initialLoad: immediate });
       return;
     }
 
@@ -908,7 +970,109 @@ def category_summary(category: str) -> dict:
   }
   switchView(initialView, { updateHash: false, immediate: true });
 
-  // 7. Systems & Projects Silky Spring-Glide Drawers
+  // 7. Systems & Projects Silky Spring-Glide Drawers + Brief | JSON Toggle
+  const systemPayloads = {
+    "system-drawer-01": {
+      project: "Automated Market & Environmental Data Pipeline (CLI Monitor)",
+      stack: ["Python", "REST APIs", "JSON", "CSV", "SQLite"],
+      architecture:
+        "CoinGecko & Open-Meteo REST APIs -> Schema Validation & Retry Logic -> SQLite & CSV Export",
+      highlights: [
+        "Extracted live quantitative market and weather telemetry from public REST endpoints",
+        "Validated nested JSON schemas with fault-tolerant exception handling and retries",
+        "Automated reproducible persistence into clean CSV exports and relational SQLite tables",
+      ],
+      repo: "https://github.com/agysagyss-glitch/api-data-monitor",
+      status: "active",
+    },
+    "system-drawer-02": {
+      project: "Structured Financial & Expense Analytics Backend (REST API)",
+      stack: ["Python", "FastAPI", "Pydantic", "SQLite", "Swagger/OpenAPI"],
+      architecture:
+        "Client Request -> FastAPI & Pydantic Validation -> Parameterized SQLite Persistence",
+      highlights: [
+        "Built modular REST endpoints to ingest, validate, filter, and summarize expense records",
+        "Enforced strict I/O contracts with Pydantic models and parameterized SQLite queries",
+        "Exposed interactive Swagger/OpenAPI specifications for reproducible API testing",
+      ],
+      repo: "https://github.com/agysagyss-glitch/expense-tracker-api",
+      status: "active",
+    },
+  };
+
+  const renderHighlightedJson = (codeEl, obj) => {
+    if (!codeEl || !obj) return;
+    codeEl.textContent = "";
+    const formatted = JSON.stringify(obj, null, 2);
+    const lines = formatted.split("\n");
+
+    lines.forEach((line, lineIdx) => {
+      const keyMatch = line.match(/^(\s*)"([^"]+)":\s*(.*)$/);
+      if (keyMatch) {
+        const [, indent, key, rest] = keyMatch;
+        codeEl.appendChild(document.createTextNode(indent));
+
+        const keySpan = document.createElement("span");
+        keySpan.className = "json-key";
+        keySpan.textContent = `"${key}"`;
+        codeEl.appendChild(keySpan);
+
+        const colonSpan = document.createElement("span");
+        colonSpan.className = "json-punct";
+        colonSpan.textContent = ": ";
+        codeEl.appendChild(colonSpan);
+
+        const strMatch = rest.match(/^"(.*)"(,?)$/);
+        if (strMatch) {
+          const strSpan = document.createElement("span");
+          strSpan.className = "json-str";
+          strSpan.textContent = `"${strMatch[1]}"`;
+          codeEl.appendChild(strSpan);
+          if (strMatch[2]) {
+            const comma = document.createElement("span");
+            comma.className = "json-punct";
+            comma.textContent = strMatch[2];
+            codeEl.appendChild(comma);
+          }
+        } else {
+          const punct = document.createElement("span");
+          punct.className = "json-punct";
+          punct.textContent = rest;
+          codeEl.appendChild(punct);
+        }
+      } else {
+        const arrStrMatch = line.match(/^(\s*)"(.*)"(,?)$/);
+        if (arrStrMatch) {
+          codeEl.appendChild(document.createTextNode(arrStrMatch[1]));
+          const strSpan = document.createElement("span");
+          strSpan.className = "json-str";
+          strSpan.textContent = `"${arrStrMatch[2]}"`;
+          codeEl.appendChild(strSpan);
+          if (arrStrMatch[3]) {
+            const comma = document.createElement("span");
+            comma.className = "json-punct";
+            comma.textContent = arrStrMatch[3];
+            codeEl.appendChild(comma);
+          }
+        } else {
+          const punct = document.createElement("span");
+          punct.className = "json-punct";
+          punct.textContent = line;
+          codeEl.appendChild(punct);
+        }
+      }
+
+      if (lineIdx < lines.length - 1) {
+        codeEl.appendChild(document.createTextNode("\n"));
+      }
+    });
+  };
+
+  Object.entries(systemPayloads).forEach(([drawerId, payload]) => {
+    const codeEl = document.querySelector(`[data-json-output="${drawerId}"]`);
+    renderHighlightedJson(codeEl, payload);
+  });
+
   const systemTriggers = Array.from(document.querySelectorAll(".system-row__trigger"));
   systemTriggers.forEach((trigger) => {
     trigger.addEventListener("click", () => {
@@ -923,7 +1087,241 @@ def category_summary(category: str) -> dict:
     });
   });
 
-  // 8. One-Click Email Copy + Global Toast
+  document.querySelectorAll(".system-drawer").forEach((drawer) => {
+    const modeBtns = Array.from(drawer.querySelectorAll("[data-drawer-mode]"));
+    const briefPanel = drawer.querySelector('[data-drawer-panel="brief"]');
+    const jsonPanel = drawer.querySelector('[data-drawer-panel="json"]');
+    const copyJsonBtn = drawer.querySelector("[data-copy-json]");
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.drawerMode;
+        const isJson = mode === "json";
+
+        modeBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+
+        if (briefPanel) briefPanel.hidden = isJson;
+        if (jsonPanel) jsonPanel.hidden = !isJson;
+        if (copyJsonBtn) copyJsonBtn.hidden = !isJson;
+      });
+    });
+  });
+
+  // 7b. Interactive SQL Query Bar, Table Toggle, Spotlight Lineage & Syllabus Focus (#stack)
+  const stackSection = document.getElementById("stack");
+  const sqlDomainChips = Array.from(document.querySelectorAll("[data-sql-domain]"));
+  const sqlDomainVal = document.getElementById("sql-domain-val");
+  const stackQueryTelemetry = document.getElementById("stack-query-telemetry");
+  const stackViewBtns = Array.from(document.querySelectorAll("[data-stack-view]"));
+  const stackSpecTable = document.getElementById("stack-spec-table");
+  const stackSqlTableWrap = document.getElementById("stack-sql-table-wrap");
+  const stackSqlTbody = document.getElementById("stack-sql-tbody");
+  const stackCols = Array.from(document.querySelectorAll("#stack-spec-table .spec-col"));
+  const stackRows = Array.from(document.querySelectorAll("#stack-spec-table .spec-list__row"));
+  const stackEmptyEl = document.getElementById("stack-sql-empty");
+  const stackResetBtn = document.getElementById("stack-sql-reset");
+
+  let activeSqlDomain = "ALL";
+  let activeStackView = "grid";
+
+  const renderStackSqlTable = (matchedRows) => {
+    if (!stackSqlTbody || !stackSqlTableWrap) return;
+    stackSqlTbody.textContent = "";
+
+    matchedRows.forEach((row) => {
+      const domainName =
+        row.closest(".spec-col")?.querySelector(".spec-col__heading")?.textContent?.trim() ||
+        "Stack";
+      const category = row.querySelector("dt")?.textContent?.trim() || "";
+      const stackText = row.querySelector(".spec-item-text")?.textContent?.trim() || "";
+      const pills = Array.from(row.querySelectorAll(".lineage-pill"));
+
+      const tr = document.createElement("tr");
+
+      const tdDomain = document.createElement("td");
+      tdDomain.textContent = domainName;
+
+      const tdCategory = document.createElement("td");
+      tdCategory.textContent = category;
+
+      const tdStack = document.createElement("td");
+      tdStack.textContent = stackText;
+
+      const tdLinked = document.createElement("td");
+      if (pills.length > 0) {
+        const wrap = document.createElement("div");
+        wrap.className = "spec-lineage";
+        pills.forEach((pill) => wrap.appendChild(pill.cloneNode(true)));
+        tdLinked.appendChild(wrap);
+      } else {
+        const dash = document.createElement("span");
+        dash.className = "sql-result-empty";
+        dash.textContent = "—";
+        tdLinked.appendChild(dash);
+      }
+
+      tr.append(tdDomain, tdCategory, tdStack, tdLinked);
+      stackSqlTbody.appendChild(tr);
+    });
+  };
+
+  const syncStackDisplayMode = (visibleCount) => {
+    const isTable = activeStackView === "table";
+    if (stackSpecTable) {
+      stackSpecTable.hidden = isTable && visibleCount > 0;
+    }
+    if (stackSqlTableWrap) {
+      stackSqlTableWrap.hidden = !isTable || visibleCount === 0;
+    }
+  };
+
+  const applyStackSqlFilter = () => {
+    const t0 = typeof performance !== "undefined" ? performance.now() : 0;
+
+    if (sqlDomainVal) sqlDomainVal.textContent = `'${activeSqlDomain}'`;
+
+    const matchedRows = [];
+
+    stackRows.forEach((row) => {
+      const domains = (row.dataset.domains || "ALL").split(",").map((d) => d.trim());
+      const show = activeSqlDomain === "ALL" || domains.includes(activeSqlDomain);
+      row.hidden = !show;
+      if (show) matchedRows.push(row);
+    });
+
+    let lastVisibleCol = null;
+    stackCols.forEach((col) => {
+      const visibleInCol = Array.from(col.querySelectorAll(".spec-list__row")).some((r) => !r.hidden);
+      col.classList.toggle("is-empty", !visibleInCol);
+      col.classList.remove("is-last-visible");
+      if (visibleInCol) lastVisibleCol = col;
+    });
+    if (lastVisibleCol) lastVisibleCol.classList.add("is-last-visible");
+
+    renderStackSqlTable(matchedRows);
+    syncStackDisplayMode(matchedRows.length);
+
+    if (stackEmptyEl) stackEmptyEl.hidden = matchedRows.length > 0;
+
+    if (stackQueryTelemetry) {
+      const elapsed =
+        typeof performance !== "undefined"
+          ? Math.max(0.1, performance.now() - t0).toFixed(1)
+          : "0.2";
+      const noun = matchedRows.length === 1 ? "row" : "rows";
+      stackQueryTelemetry.textContent = `${matchedRows.length} ${noun} returned · ${elapsed}ms`;
+    }
+  };
+
+  sqlDomainChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      activeSqlDomain = chip.dataset.sqlDomain || "ALL";
+      sqlDomainChips.forEach((c) => {
+        const active = c === chip;
+        c.classList.toggle("is-active", active);
+        c.setAttribute("aria-pressed", String(active));
+      });
+      applyStackSqlFilter();
+    });
+  });
+
+  stackViewBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.stackView === "table" ? "table" : "grid";
+      activeStackView = mode;
+      stackViewBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      const visibleCount = stackRows.filter((r) => !r.hidden).length;
+      syncStackDisplayMode(visibleCount);
+    });
+  });
+
+  stackResetBtn?.addEventListener("click", () => {
+    activeSqlDomain = "ALL";
+    sqlDomainChips.forEach((c) => {
+      const active = c.dataset.sqlDomain === "ALL";
+      c.classList.toggle("is-active", active);
+      c.setAttribute("aria-pressed", String(active));
+    });
+    applyStackSqlFilter();
+  });
+
+  // Delegated Lineage Spotlight + Click Navigation (#stack Grid & Table)
+  const clearLineageSpotlight = () => {
+    if (!stackSection) return;
+    stackSection.classList.remove("is-lineage-spotlight");
+    stackSection
+      .querySelectorAll(".lineage-pill.is-spotlight-match")
+      .forEach((pill) => pill.classList.remove("is-spotlight-match"));
+  };
+
+  const applyLineageSpotlight = (projectId) => {
+    if (!stackSection || !projectId) return;
+    stackSection.classList.add("is-lineage-spotlight");
+    stackSection.querySelectorAll(".lineage-pill[data-project]").forEach((pill) => {
+      pill.classList.toggle("is-spotlight-match", pill.dataset.project === projectId);
+    });
+  };
+
+  stackSection?.addEventListener("mouseover", (event) => {
+    const pill = event.target.closest(".lineage-pill[data-project]");
+    if (!pill) return;
+    applyLineageSpotlight(pill.dataset.project);
+  });
+
+  stackSection?.addEventListener("mouseout", (event) => {
+    const fromPill = event.target.closest(".lineage-pill[data-project]");
+    if (!fromPill) return;
+    const toPill = event.relatedTarget?.closest?.(".lineage-pill[data-project]");
+    if (!toPill || toPill.dataset.project !== fromPill.dataset.project) {
+      clearLineageSpotlight();
+    }
+  });
+
+  stackSection?.addEventListener("focusin", (event) => {
+    const pill = event.target.closest(".lineage-pill[data-project]");
+    if (pill) applyLineageSpotlight(pill.dataset.project);
+  });
+
+  stackSection?.addEventListener("focusout", (event) => {
+    const fromPill = event.target.closest(".lineage-pill[data-project]");
+    if (!fromPill) return;
+    const toPill = event.relatedTarget?.closest?.(".lineage-pill[data-project]");
+    if (!toPill) clearLineageSpotlight();
+  });
+
+  stackSection?.addEventListener("click", (event) => {
+    const pill = event.target.closest(".lineage-pill[data-lineage-target]");
+    if (!pill) return;
+    const targetDrawerId = pill.dataset.lineageTarget;
+    if (!targetDrawerId) return;
+    clearLineageSpotlight();
+    pendingLineageDrawerId = targetDrawerId;
+    switchView("systems", { updateHash: true });
+  });
+
+  // Column 3 GATE DA Syllabus Focus Toggle
+  const gateSyllabusToggle = document.getElementById("gate-syllabus-toggle");
+  const gateSyllabusDrawer = document.getElementById("gate-syllabus-drawer");
+  gateSyllabusToggle?.addEventListener("click", () => {
+    if (!gateSyllabusDrawer) return;
+    const nextOpen = gateSyllabusToggle.getAttribute("aria-expanded") !== "true";
+    gateSyllabusToggle.setAttribute("aria-expanded", String(nextOpen));
+    gateSyllabusDrawer.classList.toggle("is-open", nextOpen);
+    gateSyllabusDrawer.setAttribute("aria-hidden", String(!nextOpen));
+  });
+
+  // Sync initial telemetry & SQL Table state cleanly
+  applyStackSqlFilter();
+
+  // 8. Clipboard Helper, Email Copy, JSON Copy + Global Toast
   const globalToast = document.getElementById("global-toast");
   const globalToastText = document.getElementById("global-toast-text");
   let toastTimerId = null;
@@ -938,13 +1336,12 @@ def category_summary(category: str) -> dict:
     }, 2200);
   };
 
-  const copyEmail = async () => {
-    const email = "2024ad0172@svce.ac.in";
+  const copyTextToClipboard = async (text, toastMsg) => {
     let copied = false;
 
     if (navigator.clipboard && window.isSecureContext) {
       try {
-        await navigator.clipboard.writeText(email);
+        await navigator.clipboard.writeText(text);
         copied = true;
       } catch {
         copied = false;
@@ -953,7 +1350,7 @@ def category_summary(category: str) -> dict:
 
     if (!copied) {
       const helper = document.createElement("textarea");
-      helper.value = email;
+      helper.value = text;
       helper.setAttribute("readonly", "");
       helper.style.position = "fixed";
       helper.style.opacity = "0";
@@ -963,17 +1360,67 @@ def category_summary(category: str) -> dict:
       document.body.removeChild(helper);
     }
 
-    if (copied) {
-      showToast(`Copied ${email} to clipboard`);
+    if (copied && toastMsg) {
+      showToast(toastMsg);
     }
     return copied;
   };
 
   document.querySelectorAll("[data-copy-email]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      copyEmail();
+      const email = "2024ad0172@svce.ac.in";
+      copyTextToClipboard(email, `Copied ${email} to clipboard`);
     });
   });
+
+  document.querySelectorAll("[data-copy-json]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const drawerId = btn.dataset.copyJson;
+      const payload = drawerId ? systemPayloads[drawerId] : null;
+      if (!payload) return;
+      copyTextToClipboard(JSON.stringify(payload, null, 2), "Copied project JSON to clipboard");
+    });
+  });
+
+  // 8b. Contact Intent Chips, Live Subject Preview & Mailto Sync
+  const contactIntentSubjects = {
+    internship: "Data Engineering Internship Inquiry",
+    collab: "Project Collaboration Inquiry",
+    general: "General Inquiry — Portfolio",
+  };
+
+  const contactIntentChips = Array.from(document.querySelectorAll("[data-contact-intent]"));
+  const contactSubjectVal = document.getElementById("contact-subject-val");
+  const contactMailtoLink = document.getElementById("contact-mailto-link");
+
+  const updateContactIntent = (key) => {
+    const subject = contactIntentSubjects[key] || contactIntentSubjects.internship;
+    if (contactSubjectVal) {
+      contactSubjectVal.textContent = subject;
+    }
+    if (contactMailtoLink) {
+      contactMailtoLink.setAttribute(
+        "href",
+        `mailto:2024ad0172@svce.ac.in?subject=${encodeURIComponent(subject)}`
+      );
+    }
+  };
+
+  if (contactIntentChips.length > 0) {
+    contactIntentChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const key = chip.dataset.contactIntent || "internship";
+        contactIntentChips.forEach((c) => {
+          const active = c === chip;
+          c.classList.toggle("is-active", active);
+          c.setAttribute("aria-pressed", String(active));
+        });
+        updateContactIntent(key);
+      });
+    });
+
+    updateContactIntent("internship");
+  }
 
   // 9. Resume Preview Modal
   const resumeModal = document.getElementById("resume-modal");
