@@ -526,6 +526,17 @@
 
             <div class="dag-panel">
               <div class="dag-canvas" id="dag-canvas">
+                <div class="dag-canvas__toolbar">
+                  <span class="dag-canvas__caption">EXECUTION TOPOLOGY</span>
+                  <button
+                    type="button"
+                    class="btn btn--sm btn--outline dag-run-btn magnetic-btn"
+                    id="dag-run-btn"
+                  >
+                    <span id="dag-run-label">&#9654; Run Pipeline</span>
+                  </button>
+                </div>
+
                 <svg class="dag-svg" id="dag-svg" aria-hidden="true"></svg>
 
                 <div class="dag-nodes" role="tablist" aria-label="Data pipeline stages">
@@ -537,7 +548,10 @@
                     data-node="ingest"
                   >
                     <span class="dag-node__port dag-node__port--out" aria-hidden="true"></span>
-                    <span class="dag-node__id">01_INGEST</span>
+                    <span class="dag-node__head">
+                      <span class="dag-node__id">01_INGEST</span>
+                      <span class="dag-node__status" data-node-status hidden></span>
+                    </span>
                     <span class="dag-node__title">Python &middot; JSON/CSV Extraction</span>
                     <span class="dag-node__meta">REST polling &amp; payload parsing</span>
                   </button>
@@ -551,7 +565,10 @@
                   >
                     <span class="dag-node__port dag-node__port--in" aria-hidden="true"></span>
                     <span class="dag-node__port dag-node__port--out" aria-hidden="true"></span>
-                    <span class="dag-node__id">02_TRANSFORM</span>
+                    <span class="dag-node__head">
+                      <span class="dag-node__id">02_TRANSFORM</span>
+                      <span class="dag-node__status" data-node-status hidden></span>
+                    </span>
                     <span class="dag-node__title">SQL &middot; Schema Validation</span>
                     <span class="dag-node__meta">Typing, normalization &amp; constraints</span>
                   </button>
@@ -565,7 +582,10 @@
                   >
                     <span class="dag-node__port dag-node__port--in" aria-hidden="true"></span>
                     <span class="dag-node__port dag-node__port--out" aria-hidden="true"></span>
-                    <span class="dag-node__id">03_SERVE</span>
+                    <span class="dag-node__head">
+                      <span class="dag-node__id">03_SERVE</span>
+                      <span class="dag-node__status" data-node-status hidden></span>
+                    </span>
                     <span class="dag-node__title">FastAPI &middot; Multi-threaded APIs</span>
                     <span class="dag-node__meta">Typed CRUD &amp; query endpoints</span>
                   </button>
@@ -578,11 +598,22 @@
                     data-node="observe"
                   >
                     <span class="dag-node__port dag-node__port--in" aria-hidden="true"></span>
-                    <span class="dag-node__id">04_OBSERVE</span>
+                    <span class="dag-node__head">
+                      <span class="dag-node__id">04_OBSERVE</span>
+                      <span class="dag-node__status" data-node-status hidden></span>
+                    </span>
                     <span class="dag-node__title">Monitoring &middot; Reproducible Workflows</span>
                     <span class="dag-node__meta">Audit logs, retries &amp; OpenAPI</span>
                   </button>
                 </div>
+              </div>
+
+              <div class="dag-log" id="dag-log-strip" hidden aria-live="polite">
+                <div class="dag-log__bar">
+                  <span class="dag-log__title">EXECUTION LOG</span>
+                  <span class="dag-log__state" id="dag-log-state">Streaming telemetry...</span>
+                </div>
+                <ul class="dag-log__list" id="dag-log-list"></ul>
               </div>
 
               <div class="dag-inspector" id="dag-inspector" role="tabpanel" aria-live="polite">
@@ -660,37 +691,39 @@
                   <span class="system-row__chevron" aria-hidden="true">&#9662;</span>
                 </button>
 
-                <div class="system-drawer" id="system-drawer-01">
-                  <div class="system-drawer__grid">
-                    <div class="system-drawer__col">
-                      <p class="system-drawer__label">Architecture Flow</p>
-                      <code class="system-drawer__flow">CoinGecko &amp; Open-Meteo REST APIs &rarr; Schema Validation &amp; Retry Logic &rarr; SQLite &amp; CSV Export</code>
+                <div class="system-drawer is-open" id="system-drawer-01" aria-hidden="false">
+                  <div class="system-drawer__inner">
+                    <div class="system-drawer__grid">
+                      <div class="system-drawer__col">
+                        <p class="system-drawer__label">Architecture Flow</p>
+                        <code class="system-drawer__flow">CoinGecko &amp; Open-Meteo REST APIs &rarr; Schema Validation &amp; Retry Logic &rarr; SQLite &amp; CSV Export</code>
 
-                      <p class="system-drawer__label">Engineering Highlights</p>
-                      <ul class="system-drawer__list">
-                        <li>Extracted real-time quantitative market and weather telemetry from public REST endpoints and parsed nested JSON payloads into tabular schemas.</li>
-                        <li>Implemented schema checks, fault-tolerant exception handling, and retry logic for deterministic run reliability.</li>
-                        <li>Automated reproducible persistence into clean CSV exports and relational SQLite tables.</li>
-                      </ul>
+                        <p class="system-drawer__label">Engineering Highlights</p>
+                        <ul class="system-drawer__list">
+                          <li>Extracted real-time quantitative market and weather telemetry from public REST endpoints and parsed nested JSON payloads into tabular schemas.</li>
+                          <li>Implemented schema checks, fault-tolerant exception handling, and retry logic for deterministic run reliability.</li>
+                          <li>Automated reproducible persistence into clean CSV exports and relational SQLite tables.</li>
+                        </ul>
 
-                      <div class="system-drawer__links">
-                        <a
-                          href="https://github.com/agysagyss-glitch/api-data-monitor"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="inline-link"
-                        >
-                          <span>github.com/agysagyss-glitch/api-data-monitor</span>
-                          <span aria-hidden="true">&nearr;</span>
-                        </a>
+                        <div class="system-drawer__links">
+                          <a
+                            href="https://github.com/agysagyss-glitch/api-data-monitor"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-link"
+                          >
+                            <span>github.com/agysagyss-glitch/api-data-monitor</span>
+                            <span aria-hidden="true">&nearr;</span>
+                          </a>
+                        </div>
                       </div>
-                    </div>
 
-                    <div class="system-drawer__col">
-                      <p class="system-drawer__label">Sample CSV Output</p>
-                      <pre class="system-drawer__code"><code>timestamp,asset,price_usd,temp_c,status
+                      <div class="system-drawer__col">
+                        <p class="system-drawer__label">Sample CSV Output</p>
+                        <pre class="system-drawer__code"><code>timestamp,asset,price_usd,temp_c,status
 2026-11-29T06:30:00Z,BTC,94210.50,28.4,VALID
 2026-11-29T06:35:00Z,ETH,3412.80,28.5,VALID</code></pre>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -715,40 +748,42 @@
                   <span class="system-row__chevron" aria-hidden="true">&#9662;</span>
                 </button>
 
-                <div class="system-drawer" id="system-drawer-02" hidden>
-                  <div class="system-drawer__grid">
-                    <div class="system-drawer__col">
-                      <p class="system-drawer__label">Architecture Flow</p>
-                      <code class="system-drawer__flow">Client Request &rarr; FastAPI &amp; Pydantic Validation &rarr; Parameterized SQLite Persistence</code>
+                <div class="system-drawer" id="system-drawer-02" aria-hidden="true">
+                  <div class="system-drawer__inner">
+                    <div class="system-drawer__grid">
+                      <div class="system-drawer__col">
+                        <p class="system-drawer__label">Architecture Flow</p>
+                        <code class="system-drawer__flow">Client Request &rarr; FastAPI &amp; Pydantic Validation &rarr; Parameterized SQLite Persistence</code>
 
-                      <p class="system-drawer__label">Engineering Highlights</p>
-                      <ul class="system-drawer__list">
-                        <li>Developed modular REST endpoints to ingest, validate, filter, and aggregate categorized financial transaction records.</li>
-                        <li>Enforced strict request/response typing with Pydantic models and parameterized SQLite queries to prevent malformed state.</li>
-                        <li>Authored interactive Swagger/OpenAPI specifications for reproducible endpoint testing and evaluation.</li>
-                      </ul>
+                        <p class="system-drawer__label">Engineering Highlights</p>
+                        <ul class="system-drawer__list">
+                          <li>Developed modular REST endpoints to ingest, validate, filter, and aggregate categorized financial transaction records.</li>
+                          <li>Enforced strict request/response typing with Pydantic models and parameterized SQLite queries to prevent malformed state.</li>
+                          <li>Authored interactive Swagger/OpenAPI specifications for reproducible endpoint testing and evaluation.</li>
+                        </ul>
 
-                      <div class="system-drawer__links">
-                        <a
-                          href="https://github.com/agysagyss-glitch/expense-tracker-api"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="inline-link"
-                        >
-                          <span>github.com/agysagyss-glitch/expense-tracker-api</span>
-                          <span aria-hidden="true">&nearr;</span>
-                        </a>
+                        <div class="system-drawer__links">
+                          <a
+                            href="https://github.com/agysagyss-glitch/expense-tracker-api"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-link"
+                          >
+                            <span>github.com/agysagyss-glitch/expense-tracker-api</span>
+                            <span aria-hidden="true">&nearr;</span>
+                          </a>
+                        </div>
                       </div>
-                    </div>
 
-                    <div class="system-drawer__col">
-                      <p class="system-drawer__label">Sample JSON Response</p>
-                      <pre class="system-drawer__code"><code>{
+                      <div class="system-drawer__col">
+                        <p class="system-drawer__label">Sample JSON Response</p>
+                        <pre class="system-drawer__code"><code>{
   "status": "200 OK",
   "category": "Cloud &amp; Tooling",
   "total_inr": 1450.00,
   "count": 3
 }</code></pre>
+                      </div>
                     </div>
                   </div>
                 </div>

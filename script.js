@@ -630,6 +630,11 @@ def category_summary(category: str) -> dict:
   const dagCanvas = document.getElementById("dag-canvas");
   const dagSvg = document.getElementById("dag-svg");
   const dagNodes = Array.from(document.querySelectorAll(".dag-node"));
+  const dagRunBtn = document.getElementById("dag-run-btn");
+  const dagRunLabel = document.getElementById("dag-run-label");
+  const dagLogStrip = document.getElementById("dag-log-strip");
+  const dagLogState = document.getElementById("dag-log-state");
+  const dagLogList = document.getElementById("dag-log-list");
   const inspectorEls = {
     id: document.getElementById("inspector-id"),
     role: document.getElementById("inspector-role"),
@@ -645,6 +650,55 @@ def category_summary(category: str) -> dict:
   let activeNodeKey = "ingest";
   let packetAnimationId = null;
   let packetCircles = [];
+  let isDagRunning = false;
+  let dagSimTimers = [];
+  let simActiveIndex = -1;
+
+  const simStages = [
+    {
+      key: "ingest",
+      status: "200 OK · 18ms",
+      tag: "[01_INGEST]",
+      msg: "Parsed 1,240 JSON/CSV records from REST feeds (18ms)",
+    },
+    {
+      key: "transform",
+      status: "Schema Valid",
+      tag: "[02_TRANSFORM]",
+      msg: "Validated Pydantic constraints & normalized SQLite rows",
+    },
+    {
+      key: "serve",
+      status: "FastAPI Ready",
+      tag: "[03_SERVE]",
+      msg: "Mounted typed CRUD endpoints & OpenAPI schema (12ms)",
+    },
+    {
+      key: "observe",
+      status: "Healthy",
+      tag: "[04_OBSERVE]",
+      msg: "Pipeline healthy · 0 schema drift",
+    },
+  ];
+
+  const selectDagNode = (key) => {
+    if (!dagData[key]) return;
+    activeNodeKey = key;
+    dagNodes.forEach((btn) => {
+      const selected = btn.dataset.node === key;
+      btn.classList.toggle("is-active", selected);
+      btn.setAttribute("aria-selected", String(selected));
+    });
+    updateInspector(key);
+    renderDagSvg();
+  };
+
+  const clearDagSimulationTimers = () => {
+    dagSimTimers.forEach((id) => window.clearTimeout(id));
+    dagSimTimers = [];
+    isDagRunning = false;
+    simActiveIndex = -1;
+  };
 
   const updateInspector = (key) => {
     const info = dagData[key];
@@ -697,7 +751,10 @@ def category_summary(category: str) -> dict:
 
       const path = document.createElementNS(svgNS, "path");
       path.setAttribute("d", d);
-      const isHighlighted = i === activeIndex || i + 1 === activeIndex;
+      const isHighlighted =
+        simActiveIndex >= 0
+          ? i <= simActiveIndex
+          : i === activeIndex || i + 1 === activeIndex;
       path.setAttribute("class", `dag-edge${isHighlighted ? " is-highlighted" : ""}`);
       dagSvg.appendChild(path);
 
@@ -733,19 +790,94 @@ def category_summary(category: str) -> dict:
     dagNodes.forEach((node) => {
       node.addEventListener("click", () => {
         const key = node.dataset.node;
-        if (!key || !dagData[key]) return;
-        activeNodeKey = key;
-
-        dagNodes.forEach((btn) => {
-          const selected = btn === node;
-          btn.classList.toggle("is-active", selected);
-          btn.setAttribute("aria-selected", String(selected));
-        });
-
-        updateInspector(key);
-        renderDagSvg();
+        if (!key || !dagData[key] || isDagRunning) return;
+        selectDagNode(key);
       });
     });
+
+    if (dagRunBtn) {
+      dagRunBtn.addEventListener("click", () => {
+        if (isDagRunning) return;
+        clearDagSimulationTimers();
+        isDagRunning = true;
+
+        dagRunBtn.disabled = true;
+        dagRunBtn.classList.add("is-running");
+        if (dagRunLabel) dagRunLabel.textContent = "Running...";
+
+        dagNodes.forEach((node) => {
+          node.classList.remove("is-sim-active", "is-sim-done");
+          const badge = node.querySelector("[data-node-status]");
+          if (badge) {
+            badge.hidden = true;
+            badge.textContent = "";
+          }
+        });
+
+        if (dagLogStrip && dagLogList && dagLogState) {
+          dagLogStrip.hidden = false;
+          dagLogList.innerHTML = "";
+          dagLogState.textContent = "Executing stages...";
+        }
+
+        const stepInterval = 700;
+
+        simStages.forEach((stage, idx) => {
+          const stageTimer = window.setTimeout(() => {
+            simActiveIndex = idx;
+
+            dagNodes.forEach((node, nIdx) => {
+              const isCurrent = nIdx === idx;
+              const isDone = nIdx < idx;
+              node.classList.toggle("is-sim-active", isCurrent);
+              node.classList.toggle("is-sim-done", isDone);
+            });
+
+            const currentBtn = dagNodes[idx];
+            const statusBadge = currentBtn?.querySelector("[data-node-status]");
+            if (statusBadge) {
+              statusBadge.textContent = stage.status;
+              statusBadge.hidden = false;
+            }
+
+            selectDagNode(stage.key);
+
+            if (dagLogList) {
+              const li = document.createElement("li");
+              li.className = "dag-log__item";
+
+              const tagSpan = document.createElement("span");
+              tagSpan.className = "dag-log__tag";
+              tagSpan.textContent = stage.tag;
+
+              const msgSpan = document.createElement("span");
+              msgSpan.textContent = stage.msg;
+
+              li.append(tagSpan, msgSpan);
+              dagLogList.appendChild(li);
+            }
+          }, idx * stepInterval);
+
+          dagSimTimers.push(stageTimer);
+        });
+
+        const completeTimer = window.setTimeout(() => {
+          isDagRunning = false;
+          simActiveIndex = -1;
+          dagNodes.forEach((node) => {
+            node.classList.remove("is-sim-active");
+            node.classList.add("is-sim-done");
+          });
+          dagRunBtn.disabled = false;
+          dagRunBtn.classList.remove("is-running");
+          if (dagRunLabel) dagRunLabel.textContent = "↻ Re-run Pipeline";
+          if (dagLogState) dagLogState.textContent = "Completed · 4/4 stages passed";
+          renderDagSvg();
+        }, simStages.length * stepInterval);
+
+        dagSimTimers.push(completeTimer);
+      });
+    }
 
     updateInspector(activeNodeKey);
 
@@ -776,7 +908,7 @@ def category_summary(category: str) -> dict:
   }
   switchView(initialView, { updateHash: false, immediate: true });
 
-  // 7. Systems & Projects Expandable Architecture Drawers
+  // 7. Systems & Projects Silky Spring-Glide Drawers
   const systemTriggers = Array.from(document.querySelectorAll(".system-row__trigger"));
   systemTriggers.forEach((trigger) => {
     trigger.addEventListener("click", () => {
@@ -786,7 +918,8 @@ def category_summary(category: str) -> dict:
 
       const nextExpanded = trigger.getAttribute("aria-expanded") !== "true";
       trigger.setAttribute("aria-expanded", String(nextExpanded));
-      drawer.hidden = !nextExpanded;
+      drawer.classList.toggle("is-open", nextExpanded);
+      drawer.setAttribute("aria-hidden", String(!nextExpanded));
     });
   });
 
@@ -881,7 +1014,7 @@ def category_summary(category: str) -> dict:
     el.addEventListener("click", closeResumeModal);
   });
 
-  // 10. Global Keyboard Handlers (Escape for overlays + 1-5 view switching)
+  // 10. Global Keyboard Handlers (Escape for overlays + ArrowLeft/ArrowRight + 1-5 view switching)
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       if (moreMenuDropdown?.classList.contains("is-open")) {
@@ -899,6 +1032,7 @@ def category_summary(category: str) -> dict:
     const isTyping =
       activeTag === "INPUT" ||
       activeTag === "TEXTAREA" ||
+      activeTag === "SELECT" ||
       document.activeElement?.isContentEditable;
 
     if (
@@ -908,6 +1042,24 @@ def category_summary(category: str) -> dict:
       !event.altKey &&
       (!resumeModal || resumeModal.hidden)
     ) {
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        const currentIndex = mainViews.findIndex((v) => v.key === activeViewKey);
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          if (activeViewKey === "profile") {
+            switchView(mainViews[0].key, { updateHash: true });
+          } else if (currentIndex >= 0 && currentIndex < mainViews.length - 1) {
+            switchView(mainViews[currentIndex + 1].key, { updateHash: true });
+          }
+        } else {
+          event.preventDefault();
+          if (currentIndex > 0) {
+            switchView(mainViews[currentIndex - 1].key, { updateHash: true });
+          }
+        }
+        return;
+      }
+
       const digitIndex = Number.parseInt(event.key, 10) - 1;
       if (digitIndex >= 0 && digitIndex < mainViews.length && event.key === String(digitIndex + 1)) {
         switchView(mainViews[digitIndex].key, { updateHash: true });
