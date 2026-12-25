@@ -5,564 +5,1024 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Portfolio of Santhosh AG — B.Tech AI & Data Science Undergraduate and Data Engineering & AI/Data Intern Candidate from Chennai, India."
+    content="Santhosh AG — 3rd-year B.Tech AI & Data Science undergraduate at SVCE (8.14 CGPA) focused on Python data pipelines, SQL modeling, and FastAPI backends."
   />
-  <title>Santhosh AG | B.Tech AI &amp; Data Science • Data Engineering &amp; AI/Data Intern</title>
+  <title>Santhosh AG — Data Engineering &amp; AI Systems</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("portfolio-sidebar") === "collapsed") {
+          document.documentElement.classList.add("sidebar-collapsed-init");
+        }
+        if (localStorage.getItem("portfolio-theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="bg-grid" aria-hidden="true"></div>
+  <!-- Single Far Top-Left Sidebar Toggle -->
+  <button
+    type="button"
+    class="global-sidebar-toggle magnetic-btn"
+    id="sidebar-toggle-btn"
+    data-sidebar-toggle
+    data-tooltip="Toggle Sidebar"
+    aria-label="Toggle navigation sidebar"
+    aria-controls="workspace-sidebar"
+    aria-expanded="true"
+  >
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="4" y1="6" x2="20" y2="6" />
+      <line x1="4" y1="12" x2="20" y2="12" />
+      <line x1="4" y1="18" x2="20" y2="18" />
+    </svg>
+  </button>
 
-  <header class="site-header" id="top">
-    <nav class="nav container" aria-label="Primary navigation">
-      <a href="#hero" class="nav__brand">
-        <span class="nav__mark" aria-hidden="true">&gt;_</span>
-        <span>Santhosh<span class="accent">.AG</span></span>
-      </a>
+  <!-- Instant Hover Tooltip for Collapsed Desktop Icon Rail -->
+  <div class="rail-tooltip" id="rail-tooltip" role="tooltip" hidden></div>
 
+  <!-- Mobile Compact Top Header (< 900px) -->
+  <header class="mobile-header">
+    <div class="mobile-header__left">
       <button
-        class="nav__toggle"
         type="button"
-        aria-expanded="false"
-        aria-controls="nav-menu"
-        aria-label="Toggle navigation menu"
+        class="mobile-header__identity"
+        data-view-trigger="profile"
+        aria-label="Open Profile & Bio view"
       >
-        <span class="nav__toggle-bar"></span>
-        <span class="nav__toggle-bar"></span>
-        <span class="nav__toggle-bar"></span>
+        <img
+          src="profile.jpg"
+          alt="Santhosh AG"
+          class="mobile-header__avatar"
+          width="32"
+          height="32"
+        />
+        <span class="mobile-header__text">
+          <span class="mobile-header__name">Santhosh AG</span>
+          <span class="mobile-header__status">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Available &middot; <span data-ist-clock>--:-- IST</span></span>
+          </span>
+        </span>
       </button>
+    </div>
 
-      <ul class="nav__links" id="nav-menu">
-        <li><a href="#hero" class="nav__link is-active">Home</a></li>
-        <li><a href="#skills" class="nav__link">Skills</a></li>
-        <li><a href="#projects" class="nav__link">Projects</a></li>
-        <li><a href="#education" class="nav__link">Education</a></li>
-        <li><a href="#contact" class="nav__link">Contact</a></li>
-        <li>
-          <a
-            href="https://www.linkedin.com/in/santhoshag05/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="nav__link"
-          >
-            LinkedIn
-          </a>
-        </li>
-        <li>
-          <a
-            href="https://github.com/agysagyss-glitch"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="nav__cta"
-          >
-            GitHub
-          </a>
-        </li>
-      </ul>
-    </nav>
+    <div class="mobile-header__actions">
+      <button
+        type="button"
+        class="icon-btn theme-toggle-btn"
+        data-theme-toggle
+        aria-label="Switch color theme"
+        aria-pressed="false"
+      >
+        <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="icon-btn"
+        data-resume-open
+        aria-label="Preview Resume"
+      >
+        <span>PDF</span>
+      </button>
+    </div>
   </header>
 
-  <main>
-    <!-- Hero Section -->
-    <section class="hero section" id="hero">
-      <div class="container hero__grid">
-        <div class="hero__content reveal">
-          <div class="hero__badges">
-            <div class="status-pill">
-              <span class="status-pill__dot" aria-hidden="true"></span>
-              <span>Open to Data Engineering &amp; AI/Data Internships</span>
-            </div>
-            <span class="location-pill">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke-linecap="round" stroke-linejoin="round" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-              <span>Chennai, India</span>
-            </span>
+  <div class="workspace-shell" id="workspace-shell">
+    <!-- Mobile Slide-Over Backdrop -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- VS Code-Style Push-Over Icon Rail / Expanded Sidebar -->
+    <aside class="sidebar" id="workspace-sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-inner">
+        <div class="sidebar__profile">
+          <div class="sidebar__top-row">
+            <button
+              type="button"
+              class="sidebar__identity-btn"
+              data-view-trigger="profile"
+              data-view-target="profile"
+              data-tooltip="Santhosh AG — Profile"
+              aria-label="Open Profile & Bio view"
+            >
+              <img
+                src="profile.jpg"
+                alt="Santhosh AG"
+                class="sidebar__avatar"
+                width="36"
+                height="36"
+              />
+              <span class="sidebar__identity-text sidebar-label">
+                <span class="sidebar__name">Santhosh AG</span>
+                <span class="sidebar__role">AI &amp; DS &middot; Data Eng</span>
+              </span>
+            </button>
           </div>
 
-          <h1 class="hero__title">Santhosh AG</h1>
-          <p class="hero__tagline">
-            B.Tech AI &amp; Data Science Undergraduate <span class="divider" aria-hidden="true">|</span> Data Engineering &amp; AI/Data Intern Candidate
-          </p>
+          <div class="sidebar__meta">
+            <div class="sidebar__status">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span>Available for Internships</span>
+            </div>
+            <div class="sidebar__clock">
+              <span class="sidebar__clock-label">Chennai IST</span>
+              <time class="sidebar__clock-value" data-ist-clock>--:--:-- IST</time>
+            </div>
+          </div>
+        </div>
 
-          <p class="hero__bio">
-            3rd-year B.Tech AI &amp; Data Science student at Sri Venkateswara College of Engineering
-            (8.09 CGPA) focused on Python data pipelines, structured JSON/CSV information extraction,
-            SQL querying, FastAPI backends, and reproducible data/AI workflows.
-          </p>
+        <nav class="sidebar__nav" aria-label="Workspace views">
+          <a href="#overview" class="rail-link is-active" data-view-target="overview" data-tooltip="Overview" aria-current="page">
+            <svg class="rail-link__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+            </svg>
+            <span class="rail-link__label sidebar-label">Overview</span>
+          </a>
+          <a href="#pipeline" class="rail-link" data-view-target="pipeline" data-tooltip="Pipeline DAG">
+            <svg class="rail-link__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="6" cy="6" r="3" />
+              <circle cx="18" cy="18" r="3" />
+              <circle cx="18" cy="6" r="3" />
+              <path d="M6 9v6a3 3 0 0 0 3 3h6" />
+              <path d="M18 9v6" />
+            </svg>
+            <span class="rail-link__label sidebar-label">Pipeline DAG</span>
+          </a>
+          <a href="#systems" class="rail-link" data-view-target="systems" data-tooltip="Systems">
+            <svg class="rail-link__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="6" rx="1.5" />
+              <rect x="3" y="14" width="18" height="6" rx="1.5" />
+              <line x1="7" y1="7" x2="7.01" y2="7" />
+              <line x1="7" y1="17" x2="7.01" y2="17" />
+            </svg>
+            <span class="rail-link__label sidebar-label">Systems</span>
+          </a>
+          <a href="#stack" class="rail-link" data-view-target="stack" data-tooltip="Stack & Spec">
+            <svg class="rail-link__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 17 10 11 4 5" />
+              <line x1="12" y1="19" x2="20" y2="19" />
+            </svg>
+            <span class="rail-link__label sidebar-label">Stack &amp; Spec</span>
+          </a>
+          <a href="#contact" class="rail-link" data-view-target="contact" data-tooltip="Contact">
+            <svg class="rail-link__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <polyline points="3 7 12 13 21 7" />
+            </svg>
+            <span class="rail-link__label sidebar-label">Contact</span>
+          </a>
+        </nav>
 
-          <div class="hero__actions">
-            <a href="#projects" class="btn btn--primary">
-              <span>Explore Projects</span>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </a>
-
+        <div class="sidebar__footer">
+          <div class="sidebar__links">
             <a
               href="https://github.com/agysagyss-glitch"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn btn--ghost"
-              aria-label="Visit Santhosh AG on GitHub"
+              class="sidebar__ext-link"
+              data-tooltip="GitHub"
+              aria-label="GitHub profile"
             >
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.55 2.55 0 0 0 3.49 1 2.55 2.55 0 0 1 .76-1.6c-2.67-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.24-3.22 4.3 4.3 0 0 1 .12-3.18s1-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23a4.3 4.3 0 0 1 .12 3.18 4.64 4.64 0 0 1 1.24 3.22c0 4.61-2.81 5.62-5.48 5.92a2.86 2.86 0 0 1 .81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .5Z" />
+              <svg class="rail-link__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
               </svg>
-              <span>GitHub</span>
+              <span class="sidebar__ext-text sidebar-label">
+                <span>GitHub</span>
+                <span aria-hidden="true">&nearr;</span>
+              </span>
             </a>
-
             <a
-              href="https://www.linkedin.com/in/santhoshag05/"
+              href="https://www.linkedin.com/in/santhoshag05"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn btn--ghost"
-              aria-label="Connect with Santhosh AG on LinkedIn"
+              class="sidebar__ext-link"
+              data-tooltip="LinkedIn"
+              aria-label="LinkedIn profile"
             >
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z" />
+              <svg class="rail-link__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
+                <rect x="2" y="9" width="4" height="12" />
+                <circle cx="4" cy="4" r="2" />
               </svg>
-              <span>LinkedIn</span>
+              <span class="sidebar__ext-text sidebar-label">
+                <span>LinkedIn</span>
+                <span aria-hidden="true">&nearr;</span>
+              </span>
             </a>
+            <button
+              type="button"
+              class="sidebar__ext-link"
+              data-resume-open
+              data-tooltip="Resume (PDF)"
+              aria-label="Preview Resume PDF"
+              aria-haspopup="dialog"
+              aria-controls="resume-modal"
+            >
+              <svg class="rail-link__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="9" y1="13" x2="15" y2="13" />
+                <line x1="9" y1="17" x2="13" y2="17" />
+              </svg>
+              <span class="sidebar__ext-text sidebar-label">
+                <span>Resume</span>
+                <span class="sidebar__ext-badge">PDF</span>
+              </span>
+            </button>
           </div>
-        </div>
 
-        <aside class="hero__card reveal" aria-label="Developer profile summary">
-          <div class="terminal-bar">
-            <div class="card-profile">
-              <img
-                src="profile.jpg"
-                alt="Santhosh AG"
-                class="card-avatar"
-                width="56"
-                height="56"
-              />
-              <div class="card-profile__meta">
-                <span class="card-profile__name">Santhosh AG</span>
+          <button
+            type="button"
+            class="sidebar__copy-btn"
+            data-copy-email
+            data-tooltip="Copy Email"
+            aria-label="Copy email 2024ad0172@svce.ac.in"
+          >
+            <svg class="rail-link__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="12" height="12" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span class="sidebar__ext-text sidebar-label">
+              <span>Copy Email</span>
+              <span class="sidebar__copy-hint">svce.ac.in</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Workspace -->
+    <main class="workspace-main" id="workspace-main">
+      <!-- Slim Full-Width Workspace Top Bar (App Chrome) -->
+      <div class="workspace-topbar">
+        <div class="workspace-topbar__inner">
+          <div class="workspace-topbar__left">
+            <div class="workspace-breadcrumb" aria-live="polite">
+              <span class="workspace-breadcrumb__root">santhosh-ag</span>
+              <span class="workspace-breadcrumb__sep" aria-hidden="true">/</span>
+              <span class="workspace-breadcrumb__leaf" id="topbar-breadcrumb">Overview</span>
+            </div>
+          </div>
+
+          <div class="workspace-topbar__right">
+            <!-- Dark / Light Mode Toggle -->
+            <button
+              type="button"
+              class="icon-btn theme-toggle-btn"
+              id="theme-toggle-btn"
+              data-theme-toggle
+              aria-label="Switch color theme"
+              aria-pressed="false"
+              title="Toggle Dark / Light theme"
+            >
+              <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </button>
+
+            <!-- Origin-Aware Three-Dot (⋮) Menu -->
+            <div class="more-menu-wrap" id="more-menu-wrap">
+              <button
+                type="button"
+                class="icon-btn more-menu-btn magnetic-btn"
+                id="more-menu-btn"
+                aria-label="More workspace actions"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="more-menu-dropdown"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="5.5" r="1.6" />
+                  <circle cx="12" cy="12" r="1.6" />
+                  <circle cx="12" cy="18.5" r="1.6" />
+                </svg>
+              </button>
+
+              <div
+                class="more-menu-dropdown"
+                id="more-menu-dropdown"
+                role="menu"
+                aria-labelledby="more-menu-btn"
+              >
+                <button
+                  type="button"
+                  class="more-menu-item"
+                  role="menuitem"
+                  data-view-trigger="profile"
+                >
+                  <span>Profile &amp; Bio</span>
+                  <span class="more-menu-item__meta">Bio</span>
+                </button>
+                <button
+                  type="button"
+                  class="more-menu-item"
+                  role="menuitem"
+                  data-copy-email
+                >
+                  <span>Copy Email</span>
+                  <span class="more-menu-item__meta">svce.ac.in</span>
+                </button>
+                <button
+                  type="button"
+                  class="more-menu-item"
+                  role="menuitem"
+                  data-resume-open
+                >
+                  <span>Preview Resume</span>
+                  <span class="more-menu-item__meta">PDF</span>
+                </button>
+
+                <div class="more-menu-divider" role="separator"></div>
+
                 <a
                   href="https://github.com/agysagyss-glitch"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="card-profile__handle"
+                  class="more-menu-item"
+                  role="menuitem"
                 >
-                  @agysagyss-glitch
+                  <span>GitHub</span>
+                  <span class="more-menu-item__meta">&nearr;</span>
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/santhoshag05"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="more-menu-item"
+                  role="menuitem"
+                >
+                  <span>LinkedIn</span>
+                  <span class="more-menu-item__meta">&nearr;</span>
                 </a>
               </div>
             </div>
-            <span class="terminal-title">profile.json</span>
-          </div>
-          <pre class="terminal-code"><code>{
-  <span class="tok-key">"name"</span>: <span class="tok-str">"Santhosh AG"</span>,
-  <span class="tok-key">"degree"</span>: <span class="tok-str">"B.Tech AI &amp; Data Science"</span>,
-  <span class="tok-key">"institution"</span>: <span class="tok-str">"SVCE, Sriperumbudur"</span>,
-  <span class="tok-key">"location"</span>: <span class="tok-str">"Chennai, India"</span>,
-  <span class="tok-key">"cgpa"</span>: <span class="tok-num">8.09</span>,
-  <span class="tok-key">"focus"</span>: [
-    <span class="tok-str">"Python Data Pipelines"</span>,
-    <span class="tok-str">"JSON/CSV Extraction &amp; SQL"</span>,
-    <span class="tok-str">"FastAPI &amp; AI/Data Workflows"</span>
-  ],
-  <span class="tok-key">"status"</span>: <span class="tok-str">"Intern Candidate"</span>
-}</code></pre>
-        </aside>
-      </div>
-    </section>
-
-    <!-- Skills Grid -->
-    <section class="section" id="skills">
-      <div class="container">
-        <div class="section__head reveal">
-          <div>
-            <p class="section__eyebrow">Technical Stack</p>
-            <h2 class="section__title">Skills &amp; Core Tools</h2>
-          </div>
-          <div class="filter-group" role="group" aria-label="Filter skills by category">
-            <button type="button" class="filter-btn is-active" data-filter="all">All</button>
-            <button type="button" class="filter-btn" data-filter="programming">Programming &amp; Data</button>
-            <button type="button" class="filter-btn" data-filter="ai">AI, ML &amp; Extraction</button>
-            <button type="button" class="filter-btn" data-filter="backend">Backend &amp; Tooling</button>
-            <button type="button" class="filter-btn" data-filter="visualization">Visualization &amp; Reporting</button>
-          </div>
-        </div>
-
-        <div class="skills-grid">
-          <article class="skill-card reveal" data-category="programming">
-            <div class="skill-card__top">
-              <span class="skill-card__icon" aria-hidden="true">01</span>
-              <span class="skill-card__tag">Core Data</span>
-            </div>
-            <h3 class="skill-card__title">Programming &amp; Data</h3>
-            <p class="skill-card__desc">
-              Writing clean Python workflows for tabular transformations, SQL querying, and structured JSON/CSV parsing.
-            </p>
-            <div class="skill-pills" aria-label="Programming and Data skills">
-              <span class="skill-pill">Python</span>
-              <span class="skill-pill">NumPy</span>
-              <span class="skill-pill">Pandas</span>
-              <span class="skill-pill">SQL (SQLite)</span>
-              <span class="skill-pill">JSON/CSV Parsing</span>
-              <span class="skill-pill">Data Cleaning &amp; Preprocessing</span>
-            </div>
-          </article>
-
-          <article class="skill-card reveal" data-category="ai">
-            <div class="skill-card__top">
-              <span class="skill-card__icon" aria-hidden="true">02</span>
-              <span class="skill-card__tag">Applied AI</span>
-            </div>
-            <h3 class="skill-card__title">AI, ML &amp; Extraction</h3>
-            <p class="skill-card__desc">
-              Evaluating LLM prompts, extracting structured information from feeds, and performing statistical analysis.
-            </p>
-            <div class="skill-pills" aria-label="AI, ML and Extraction skills">
-              <span class="skill-pill">LLM Prompting &amp; Evaluation</span>
-              <span class="skill-pill">Information Extraction</span>
-              <span class="skill-pill">API Data Ingestion</span>
-              <span class="skill-pill">Statistical Analysis</span>
-            </div>
-          </article>
-
-          <article class="skill-card reveal" data-category="backend">
-            <div class="skill-card__top">
-              <span class="skill-card__icon" aria-hidden="true">03</span>
-              <span class="skill-card__tag">Engineering</span>
-            </div>
-            <h3 class="skill-card__title">Backend &amp; Tooling</h3>
-            <p class="skill-card__desc">
-              Building typed REST services with FastAPI and Pydantic alongside disciplined Git workflows and notebook tooling.
-            </p>
-            <div class="skill-pills" aria-label="Backend and Tooling skills">
-              <span class="skill-pill">FastAPI</span>
-              <span class="skill-pill">REST APIs</span>
-              <span class="skill-pill">Pydantic Schema Validation</span>
-              <span class="skill-pill">Git</span>
-              <span class="skill-pill">GitHub</span>
-              <span class="skill-pill">VS Code</span>
-              <span class="skill-pill">Jupyter Notebooks</span>
-            </div>
-          </article>
-
-          <article class="skill-card reveal" data-category="visualization">
-            <div class="skill-card__top">
-              <span class="skill-card__icon" aria-hidden="true">04</span>
-              <span class="skill-card__tag">Analytics</span>
-            </div>
-            <h3 class="skill-card__title">Visualization &amp; Reporting</h3>
-            <p class="skill-card__desc">
-              Translating processed datasets into clear executive dashboards, spreadsheet models, and technical documentation.
-            </p>
-            <div class="skill-pills" aria-label="Visualization and Reporting skills">
-              <span class="skill-pill">Power BI</span>
-              <span class="skill-pill">Tableau</span>
-              <span class="skill-pill">Microsoft Excel</span>
-              <span class="skill-pill">Technical Documentation</span>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Projects Section -->
-    <section class="section" id="projects">
-      <div class="container">
-        <div class="section__head reveal">
-          <div>
-            <p class="section__eyebrow">Selected Work</p>
-            <h2 class="section__title">Featured Projects</h2>
-          </div>
-          <a
-            href="https://github.com/agysagyss-glitch"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="section__link"
-          >
-            GitHub Profile &rarr;
-          </a>
-        </div>
-
-        <div class="projects-grid">
-          <article class="project-card reveal">
-            <div class="project-card__header">
-              <span class="project-card__repo">api-data-monitor</span>
-              <a
-                href="https://github.com/agysagyss-glitch/api-data-monitor"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="project-card__ext"
-                aria-label="Open api-data-monitor repository on GitHub"
-              >
-                GitHub &nearr;
-              </a>
-            </div>
-            <h3 class="project-card__title">Automated Market &amp; Environmental Data Pipeline (CLI Monitor)</h3>
-            <p class="project-card__desc">
-              Engineered a Python ingestion script to extract real-time quantitative market and weather
-              metrics from public REST endpoints and parse nested JSON payloads into structured tabular datasets.
-            </p>
-            <ul class="project-card__highlights">
-              <li>Implemented schema checks, fault-tolerant exception handling, and retry logic</li>
-              <li>Automated reproducible persistence into clean CSV exports and relational SQLite outputs</li>
-            </ul>
-            <div class="pipeline-flow" aria-label="Architecture flow">
-              <span class="pipeline-flow__label">Architecture</span>
-              <code class="pipeline-flow__steps">External REST APIs &rarr; Schema Validation &rarr; SQLite &amp; CSV Export</code>
-            </div>
-            <div class="tag-list" aria-label="Technologies used">
-              <span class="tag">Python</span>
-              <span class="tag">REST APIs</span>
-              <span class="tag">JSON</span>
-              <span class="tag">CSV</span>
-              <span class="tag">SQLite</span>
-            </div>
-            <div class="project-card__footer">
-              <a
-                href="https://github.com/agysagyss-glitch/api-data-monitor"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn--small btn--ghost"
-              >
-                View Source on GitHub
-              </a>
-            </div>
-          </article>
-
-          <article class="project-card reveal">
-            <div class="project-card__header">
-              <span class="project-card__repo">expense-tracker-api</span>
-              <a
-                href="https://github.com/agysagyss-glitch/expense-tracker-api"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="project-card__ext"
-                aria-label="Open expense-tracker-api repository on GitHub"
-              >
-                GitHub &nearr;
-              </a>
-            </div>
-            <h3 class="project-card__title">Structured Financial &amp; Expense Analytics Backend (REST API)</h3>
-            <p class="project-card__desc">
-              Developed a modular Python backend exposing CRUD endpoints to ingest, validate, and query
-              categorized financial transaction records.
-            </p>
-            <ul class="project-card__highlights">
-              <li>Enforced strict input/output typing with Pydantic models and parameterized SQLite queries</li>
-              <li>Built interactive Swagger/OpenAPI documentation for clean endpoint testing</li>
-            </ul>
-            <div class="pipeline-flow" aria-label="Architecture flow">
-              <span class="pipeline-flow__label">Architecture</span>
-              <code class="pipeline-flow__steps">FastAPI Endpoints &rarr; Pydantic Validation &rarr; SQLite Persistence</code>
-            </div>
-            <div class="tag-list" aria-label="Technologies used">
-              <span class="tag">Python</span>
-              <span class="tag">FastAPI</span>
-              <span class="tag">Pydantic</span>
-              <span class="tag">SQLite</span>
-              <span class="tag">Swagger/OpenAPI</span>
-            </div>
-            <div class="project-card__footer">
-              <a
-                href="https://github.com/agysagyss-glitch/expense-tracker-api"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn--small btn--ghost"
-              >
-                View Source on GitHub
-              </a>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Education & Achievements -->
-    <section class="section" id="education">
-      <div class="container">
-        <div class="section__head reveal">
-          <div>
-            <p class="section__eyebrow">Background</p>
-            <h2 class="section__title">Education &amp; Achievements</h2>
-          </div>
-        </div>
-
-        <div class="edu-grid">
-          <article class="edu-card reveal">
-            <div class="edu-card__meta">
-              <span class="badge">Education</span>
-              <span class="edu-card__period">2024&ndash;2028 (Expected)</span>
-            </div>
-            <h3 class="edu-card__title">B.Tech in Artificial Intelligence &amp; Data Science</h3>
-            <p class="edu-card__org">Sri Venkateswara College of Engineering (SVCE), Sriperumbudur</p>
-            <div class="edu-card__stat">
-              <span class="stat-label">Cumulative GPA</span>
-              <span class="stat-value">8.09 / 10.0</span>
-            </div>
-            <p class="edu-card__coursework-label">Relevant Coursework</p>
-            <div class="skill-pills" aria-label="Relevant Coursework">
-              <span class="skill-pill">Probability &amp; Statistics</span>
-              <span class="skill-pill">Data Structures &amp; Algorithms</span>
-              <span class="skill-pill">DBMS</span>
-              <span class="skill-pill">Machine Learning Fundamentals</span>
-              <span class="skill-pill">Python Programming</span>
-            </div>
-          </article>
-
-          <article class="edu-card reveal">
-            <div class="edu-card__meta">
-              <span class="badge badge--accent">Achievements</span>
-              <span class="edu-card__period">Competitions</span>
-            </div>
-            <h3 class="edu-card__title">Collegiate AI/Data Hackathons</h3>
-            <p class="edu-card__org">Inter-Collegiate &amp; Campus Hackathons</p>
-            <div class="edu-card__stat">
-              <span class="stat-label">Core Contributions</span>
-              <span class="stat-value">Data &amp; Technical Scoping</span>
-            </div>
-            <p class="edu-card__desc">
-              Collaborated in small teams to scope problem statements, structure datasets,
-              build working data/API prototypes, and present technical findings under tight deadlines.
-            </p>
-          </article>
-        </div>
-
-        <!-- Current Focus Strip -->
-        <div class="focus-strip reveal" aria-label="Current Focus">
-          <div class="focus-strip__header">
-            <span class="focus-strip__eyebrow">Current Focus</span>
-            <p class="focus-strip__sub">Active technical priorities &amp; academic roadmap</p>
-          </div>
-          <div class="focus-strip__items">
-            <div class="focus-item">
-              <span class="focus-item__dot" aria-hidden="true"></span>
-              <div>
-                <h4 class="focus-item__title">Data Engineering ETL Workflows</h4>
-                <p class="focus-item__desc">Automated API ingestion, schema validation, and fault-tolerant storage.</p>
-              </div>
-            </div>
-            <div class="focus-item">
-              <span class="focus-item__dot" aria-hidden="true"></span>
-              <div>
-                <h4 class="focus-item__title">SQL Data Modeling</h4>
-                <p class="focus-item__desc">Relational schema normalization, indexing, and analytical query design.</p>
-              </div>
-            </div>
-            <div class="focus-item">
-              <span class="focus-item__dot" aria-hidden="true"></span>
-              <div>
-                <h4 class="focus-item__title">GATE 2027 (Data Science &amp; AI)</h4>
-                <p class="focus-item__desc">Deepening foundations in probability, linear algebra, DBMS, and ML.</p>
-              </div>
-            </div>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- Contact Section -->
-    <section class="section section--compact" id="contact">
-      <div class="container">
-        <div class="contact-card reveal">
-          <div class="contact-card__main">
-            <div class="contact-card__copy">
-              <p class="section__eyebrow">Get In Touch</p>
-              <h2 class="contact-card__title">Open for Data Engineering &amp; AI/Data Internships</h2>
-              <p class="contact-card__desc">
-                Looking for summer or semester internship opportunities where I can contribute to
-                data pipelines, backend APIs, and structured analytics workflows.
-              </p>
-            </div>
+      <!-- Independent SPA View Container -->
+      <div class="workspace-views">
+        <!-- Overview Hero -->
+        <section class="view-pane hero view-active" id="overview" data-view="overview">
+          <div class="container">
+            <p class="eyebrow">DATA ENGINEERING &middot; AI SYSTEMS &middot; CHENNAI, IN</p>
 
-            <div class="contact-card__actions">
+            <h1 class="hero__headline">
+              Engineering <em>reliable</em> data pipelines, <em>structured</em> extraction workflows, and FastAPI backends.
+            </h1>
+
+            <p class="hero__bio">
+              3rd-year B.Tech AI &amp; Data Science undergraduate at Sri Venkateswara College of Engineering
+              (8.14 CGPA), focused on Python data engineering, SQL modeling, and production-ready APIs.
+            </p>
+
+            <div class="hero__actions">
+              <a href="#pipeline" class="btn btn--primary magnetic-btn" data-view-trigger="pipeline">
+                <span>Explore Pipeline</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
               <button
                 type="button"
-                class="btn btn--primary"
-                id="copy-email-btn"
-                aria-live="polite"
+                class="btn btn--outline magnetic-btn"
+                data-resume-open
+                aria-haspopup="dialog"
+                aria-controls="resume-modal"
               >
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                </svg>
-                <span id="copy-email-label">Copy Email</span>
+                <span>Preview Resume</span>
               </button>
-
-              <a
-                href="./Santhosh_AG_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn--ghost"
-                aria-label="View Santhosh AG Resume PDF in a new tab"
-              >
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke-linecap="round" stroke-linejoin="round" />
-                  <polyline points="15 3 21 3 21 9" stroke-linecap="round" stroke-linejoin="round" />
-                  <line x1="10" y1="14" x2="21" y2="3" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span>View Resume</span>
-              </a>
-
-              <a
-                href="https://github.com/agysagyss-glitch"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn--ghost"
-              >
-                GitHub
-              </a>
-
-              <a
-                href="https://www.linkedin.com/in/santhoshag05/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn--ghost"
-              >
-                LinkedIn
-              </a>
             </div>
           </div>
+        </section>
 
-          <aside class="contact-status" aria-label="Availability details">
-            <div class="contact-status__badge">
-              <span class="contact-status__dot" aria-hidden="true"></span>
-              <span>Available for Internships</span>
+        <!-- Dedicated Profile / Bio View (#profile) -->
+        <section class="view-pane" id="profile" data-view="profile" hidden>
+          <div class="container">
+            <header class="section-head">
+              <div class="section-head__eyebrow">
+                <span class="section-head__dot" aria-hidden="true"></span>
+                <span class="section-head__index">PROFILE / BIO</span>
+              </div>
+              <h2 class="section-head__title">Candidate Dossier</h2>
+              <p class="section-head__sub">Academic standing, engineering focus, and internship availability.</p>
+              <div class="section-head__rule" aria-hidden="true">
+                <span class="section-head__accent"></span>
+              </div>
+            </header>
+
+            <div class="profile-panel">
+              <div class="profile-header">
+                <img
+                  src="profile.jpg"
+                  alt="Santhosh AG"
+                  class="profile-header__avatar"
+                  width="88"
+                  height="88"
+                />
+                <div class="profile-header__info">
+                  <div class="profile-header__badges">
+                    <span class="profile-status-badge">
+                      <span class="pulse-dot" aria-hidden="true"></span>
+                      <span>Available for Internships</span>
+                    </span>
+                    <span class="profile-location">Chennai, India (<span data-ist-clock>--:-- IST</span>)</span>
+                  </div>
+                  <h3 class="profile-header__name">Santhosh AG</h3>
+                  <p class="profile-header__sub">3rd-Year B.Tech AI &amp; Data Science &middot; SVCE</p>
+                </div>
+              </div>
+
+              <div class="profile-bio-block">
+                <p class="profile-bio-block__text">
+                  I genuinely enjoy the messy side of data&mdash;taking raw, unpredictable inputs like PDFs, APIs, and flat files and turning them into clean, dependable pipelines that systems can actually trust.
+                </p>
+                <p class="profile-bio-block__text">
+                  I&rsquo;m currently in my 3rd year of B.Tech AI &amp; Data Science at SVCE, Chennai (8.14 CGPA), spending most of my time building with Python, SQL, and FastAPI&mdash;from extraction workflows and backend APIs to sharpening my core fundamentals for GATE DA 2027. I care less about flashy hype and more about understanding how things actually work under the hood.
+                </p>
+              </div>
+
+              <dl class="profile-details-grid">
+                <div class="profile-detail">
+                  <dt>Degree</dt>
+                  <dd>B.Tech AI &amp; Data Science (2024&ndash;2028)</dd>
+                </div>
+                <div class="profile-detail">
+                  <dt>Institution</dt>
+                  <dd>Sri Venkateswara College of Engineering, Chennai</dd>
+                </div>
+                <div class="profile-detail">
+                  <dt>CGPA</dt>
+                  <dd>8.14</dd>
+                </div>
+                <div class="profile-detail">
+                  <dt>Focus Track</dt>
+                  <dd>Data Engineering &amp; Backend Systems</dd>
+                </div>
+                <div class="profile-detail">
+                  <dt>Exam Prep</dt>
+                  <dd>GATE DA 2027 Candidate</dd>
+                </div>
+                <div class="profile-detail">
+                  <dt>Availability</dt>
+                  <dd>Remote &amp; On-site Internships</dd>
+                </div>
+              </dl>
+
+              <div class="profile-actions">
+                <button
+                  type="button"
+                  class="btn btn--primary magnetic-btn"
+                  data-resume-open
+                  aria-haspopup="dialog"
+                  aria-controls="resume-modal"
+                >
+                  <span>Preview Resume (PDF)</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn--outline magnetic-btn"
+                  data-copy-email
+                >
+                  <span>Copy Email</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pipeline DAG View -->
+        <section class="view-pane" id="pipeline" data-view="pipeline" hidden>
+          <div class="container">
+            <header class="section-head">
+              <div class="section-head__eyebrow">
+                <span class="section-head__dot" aria-hidden="true"></span>
+                <span class="section-head__index">PIPELINE DAG</span>
+              </div>
+              <h2 class="section-head__title">Data Engineering Architecture</h2>
+              <p class="section-head__sub">Select any stage node to inspect tools, operational focus, and representative code.</p>
+              <div class="section-head__rule" aria-hidden="true">
+                <span class="section-head__accent"></span>
+              </div>
+            </header>
+
+            <div class="dag-panel">
+              <div class="dag-canvas" id="dag-canvas">
+                <svg class="dag-svg" id="dag-svg" aria-hidden="true"></svg>
+
+                <div class="dag-nodes" role="tablist" aria-label="Data pipeline stages">
+                  <button
+                    type="button"
+                    class="dag-node is-active"
+                    role="tab"
+                    aria-selected="true"
+                    data-node="ingest"
+                  >
+                    <span class="dag-node__port dag-node__port--out" aria-hidden="true"></span>
+                    <span class="dag-node__id">01_INGEST</span>
+                    <span class="dag-node__title">Python &middot; JSON/CSV Extraction</span>
+                    <span class="dag-node__meta">REST polling &amp; payload parsing</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="dag-node"
+                    role="tab"
+                    aria-selected="false"
+                    data-node="transform"
+                  >
+                    <span class="dag-node__port dag-node__port--in" aria-hidden="true"></span>
+                    <span class="dag-node__port dag-node__port--out" aria-hidden="true"></span>
+                    <span class="dag-node__id">02_TRANSFORM</span>
+                    <span class="dag-node__title">SQL &middot; Schema Validation</span>
+                    <span class="dag-node__meta">Typing, normalization &amp; constraints</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="dag-node"
+                    role="tab"
+                    aria-selected="false"
+                    data-node="serve"
+                  >
+                    <span class="dag-node__port dag-node__port--in" aria-hidden="true"></span>
+                    <span class="dag-node__port dag-node__port--out" aria-hidden="true"></span>
+                    <span class="dag-node__id">03_SERVE</span>
+                    <span class="dag-node__title">FastAPI &middot; Multi-threaded APIs</span>
+                    <span class="dag-node__meta">Typed CRUD &amp; query endpoints</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="dag-node"
+                    role="tab"
+                    aria-selected="false"
+                    data-node="observe"
+                  >
+                    <span class="dag-node__port dag-node__port--in" aria-hidden="true"></span>
+                    <span class="dag-node__id">04_OBSERVE</span>
+                    <span class="dag-node__title">Monitoring &middot; Reproducible Workflows</span>
+                    <span class="dag-node__meta">Audit logs, retries &amp; OpenAPI</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="dag-inspector" id="dag-inspector" role="tabpanel" aria-live="polite">
+                <div class="dag-inspector__details">
+                  <div class="dag-inspector__header">
+                    <span class="dag-inspector__badge" id="inspector-id">01_INGEST</span>
+                    <span class="dag-inspector__role" id="inspector-role">Data Extraction &amp; Ingestion</span>
+                  </div>
+
+                  <dl class="dag-inspector__grid">
+                    <div class="dag-inspector__item">
+                      <dt>Stage Role</dt>
+                      <dd id="inspector-stage-role">Extract raw market and environmental feeds from external REST APIs into typed intermediate structures.</dd>
+                    </div>
+                    <div class="dag-inspector__item">
+                      <dt>Core Tools</dt>
+                      <dd id="inspector-tools">Python, Requests, JSON, CSV, Pandas</dd>
+                    </div>
+                    <div class="dag-inspector__item">
+                      <dt>Engineering Focus</dt>
+                      <dd id="inspector-focus">Nested payload flattening, retry backoff, and deterministic raw-to-tabular parsing.</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div class="dag-inspector__code-wrap">
+                  <div class="dag-inspector__code-bar">
+                    <span id="inspector-filename">ingest_pipeline.py</span>
+                    <span class="dag-inspector__lang" id="inspector-lang">PYTHON</span>
+                  </div>
+                  <pre class="dag-inspector__code"><code id="inspector-code">def normalize_feed(payload: dict) -> dict:
+    return {
+        "asset": payload["symbol"].upper(),
+        "price_usd": float(payload["market_data"]["usd"]),
+        "status": "VALID",
+    }</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Systems & Projects View -->
+        <section class="view-pane" id="systems" data-view="systems" hidden>
+          <div class="container">
+            <header class="section-head">
+              <div class="section-head__eyebrow">
+                <span class="section-head__dot" aria-hidden="true"></span>
+                <span class="section-head__index">SYSTEMS</span>
+              </div>
+              <h2 class="section-head__title">Production &amp; Portfolio Systems</h2>
+              <p class="section-head__sub">Select a system row to inspect its data flow, engineering highlights, and source repository.</p>
+              <div class="section-head__rule" aria-hidden="true">
+                <span class="section-head__accent"></span>
+              </div>
+            </header>
+
+            <div class="systems-index">
+              <!-- Project 01 -->
+              <article class="system-row" data-system>
+                <button
+                  type="button"
+                  class="system-row__trigger"
+                  aria-expanded="true"
+                  aria-controls="system-drawer-01"
+                >
+                  <span class="system-row__index">01</span>
+                  <div class="system-row__main">
+                    <h3 class="system-row__title">Automated Market &amp; Environmental Data Pipeline (CLI Monitor)</h3>
+                    <p class="system-row__summary">
+                      Python ingestion script extracting quantitative market and weather metrics from public REST endpoints into structured CSV and SQLite datasets.
+                    </p>
+                  </div>
+                  <span class="system-row__stack">Python &middot; REST APIs &middot; JSON &middot; CSV &middot; SQLite</span>
+                  <span class="system-row__chevron" aria-hidden="true">&#9662;</span>
+                </button>
+
+                <div class="system-drawer" id="system-drawer-01">
+                  <div class="system-drawer__grid">
+                    <div class="system-drawer__col">
+                      <p class="system-drawer__label">Architecture Flow</p>
+                      <code class="system-drawer__flow">CoinGecko &amp; Open-Meteo REST APIs &rarr; Schema Validation &amp; Retry Logic &rarr; SQLite &amp; CSV Export</code>
+
+                      <p class="system-drawer__label">Engineering Highlights</p>
+                      <ul class="system-drawer__list">
+                        <li>Extracted real-time quantitative market and weather telemetry from public REST endpoints and parsed nested JSON payloads into tabular schemas.</li>
+                        <li>Implemented schema checks, fault-tolerant exception handling, and retry logic for deterministic run reliability.</li>
+                        <li>Automated reproducible persistence into clean CSV exports and relational SQLite tables.</li>
+                      </ul>
+
+                      <div class="system-drawer__links">
+                        <a
+                          href="https://github.com/agysagyss-glitch/api-data-monitor"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-link"
+                        >
+                          <span>github.com/agysagyss-glitch/api-data-monitor</span>
+                          <span aria-hidden="true">&nearr;</span>
+                        </a>
+                      </div>
+                    </div>
+
+                    <div class="system-drawer__col">
+                      <p class="system-drawer__label">Sample CSV Output</p>
+                      <pre class="system-drawer__code"><code>timestamp,asset,price_usd,temp_c,status
+2026-11-29T06:30:00Z,BTC,94210.50,28.4,VALID
+2026-11-29T06:35:00Z,ETH,3412.80,28.5,VALID</code></pre>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Project 02 -->
+              <article class="system-row" data-system>
+                <button
+                  type="button"
+                  class="system-row__trigger"
+                  aria-expanded="false"
+                  aria-controls="system-drawer-02"
+                >
+                  <span class="system-row__index">02</span>
+                  <div class="system-row__main">
+                    <h3 class="system-row__title">Structured Financial &amp; Expense Analytics Backend (REST API)</h3>
+                    <p class="system-row__summary">
+                      Modular FastAPI backend exposing typed CRUD and analytical aggregation endpoints backed by parameterized SQLite queries.
+                    </p>
+                  </div>
+                  <span class="system-row__stack">Python &middot; FastAPI &middot; Pydantic &middot; SQLite &middot; OpenAPI</span>
+                  <span class="system-row__chevron" aria-hidden="true">&#9662;</span>
+                </button>
+
+                <div class="system-drawer" id="system-drawer-02" hidden>
+                  <div class="system-drawer__grid">
+                    <div class="system-drawer__col">
+                      <p class="system-drawer__label">Architecture Flow</p>
+                      <code class="system-drawer__flow">Client Request &rarr; FastAPI &amp; Pydantic Validation &rarr; Parameterized SQLite Persistence</code>
+
+                      <p class="system-drawer__label">Engineering Highlights</p>
+                      <ul class="system-drawer__list">
+                        <li>Developed modular REST endpoints to ingest, validate, filter, and aggregate categorized financial transaction records.</li>
+                        <li>Enforced strict request/response typing with Pydantic models and parameterized SQLite queries to prevent malformed state.</li>
+                        <li>Authored interactive Swagger/OpenAPI specifications for reproducible endpoint testing and evaluation.</li>
+                      </ul>
+
+                      <div class="system-drawer__links">
+                        <a
+                          href="https://github.com/agysagyss-glitch/expense-tracker-api"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-link"
+                        >
+                          <span>github.com/agysagyss-glitch/expense-tracker-api</span>
+                          <span aria-hidden="true">&nearr;</span>
+                        </a>
+                      </div>
+                    </div>
+
+                    <div class="system-drawer__col">
+                      <p class="system-drawer__label">Sample JSON Response</p>
+                      <pre class="system-drawer__code"><code>{
+  "status": "200 OK",
+  "category": "Cloud &amp; Tooling",
+  "total_inr": 1450.00,
+  "count": 3
+}</code></pre>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Stack & Education Spec View -->
+        <section class="view-pane" id="stack" data-view="stack" hidden>
+          <div class="container">
+            <header class="section-head">
+              <div class="section-head__eyebrow">
+                <span class="section-head__dot" aria-hidden="true"></span>
+                <span class="section-head__index">STACK &amp; SPEC</span>
+              </div>
+              <h2 class="section-head__title">Technical Specification &amp; Education</h2>
+              <p class="section-head__sub">Core engineering disciplines, tooling stack, and academic track.</p>
+              <div class="section-head__rule" aria-hidden="true">
+                <span class="section-head__accent"></span>
+              </div>
+            </header>
+
+            <div class="spec-table">
+              <div class="spec-col">
+                <h3 class="spec-col__heading">Data &amp; Pipelines</h3>
+                <dl class="spec-list">
+                  <div class="spec-list__row">
+                    <dt>Languages &amp; Data</dt>
+                    <dd>Python, SQL (SQLite), NumPy, Pandas</dd>
+                  </div>
+                  <div class="spec-list__row">
+                    <dt>Extraction &amp; ETL</dt>
+                    <dd>JSON/CSV Parsing, API Data Ingestion, Data Cleaning</dd>
+                  </div>
+                  <div class="spec-list__row">
+                    <dt>Modeling &amp; Analysis</dt>
+                    <dd>Relational Schema Design, Statistical Analysis</dd>
+                  </div>
+                  <div class="spec-list__row">
+                    <dt>Reporting</dt>
+                    <dd>Power BI, Tableau, Microsoft Excel, Technical Docs</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="spec-col">
+                <h3 class="spec-col__heading">Backend &amp; Systems</h3>
+                <dl class="spec-list">
+                  <div class="spec-list__row">
+                    <dt>API Frameworks</dt>
+                    <dd>FastAPI, REST APIs, Swagger / OpenAPI</dd>
+                  </div>
+                  <div class="spec-list__row">
+                    <dt>Validation &amp; AI</dt>
+                    <dd>Pydantic Schema Validation, LLM Prompting &amp; Eval</dd>
+                  </div>
+                  <div class="spec-list__row">
+                    <dt>Systems Primitives</dt>
+                    <dd>Java Sockets / RPC, Concurrent I/O</dd>
+                  </div>
+                  <div class="spec-list__row">
+                    <dt>Workflow Tooling</dt>
+                    <dd>Git, GitHub, VS Code, Jupyter Notebooks</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="spec-col">
+                <h3 class="spec-col__heading">Education &amp; Track</h3>
+                <dl class="spec-list">
+                  <div class="spec-list__row">
+                    <dt>Degree</dt>
+                    <dd>B.Tech AI &amp; Data Science @ SVCE (2024&ndash;2028)</dd>
+                  </div>
+                  <div class="spec-list__row">
+                    <dt>Standing</dt>
+                    <dd>8.14 / 10.0 CGPA &middot; 3rd Year Undergraduate</dd>
+                  </div>
+                  <div class="spec-list__row">
+                    <dt>Exam Track</dt>
+                    <dd>GATE DA 2027 Candidate (Data Science &amp; AI)</dd>
+                  </div>
+                  <div class="spec-list__row">
+                    <dt>Coursework &amp; Competitions</dt>
+                    <dd>DBMS, DSA, Probability &amp; ML; Collegiate AI/Data Hackathons</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Contact View -->
+        <section class="view-pane" id="contact" data-view="contact" hidden>
+          <div class="container">
+            <header class="section-head">
+              <div class="section-head__eyebrow">
+                <span class="section-head__dot" aria-hidden="true"></span>
+                <span class="section-head__index">CONTACT</span>
+              </div>
+              <h2 class="section-head__title">Let&rsquo;s Connect</h2>
+              <p class="section-head__sub">Open to Data Engineering, Backend API, and AI/Data internships &mdash; Chennai, India or remote.</p>
+              <div class="section-head__rule" aria-hidden="true">
+                <span class="section-head__accent"></span>
+              </div>
+            </header>
+
+            <div class="contact-block">
+              <div class="contact-direct">
+                <div class="contact-direct__top">
+                  <p class="contact-direct__eyebrow">DIRECT EMAIL</p>
+                  <button
+                    type="button"
+                    class="contact-direct__email"
+                    data-copy-email
+                    aria-label="Copy email address 2024ad0172@svce.ac.in"
+                  >
+                    2024ad0172@svce.ac.in
+                  </button>
+                  <div class="contact-direct__actions">
+                    <button
+                      type="button"
+                      class="btn btn--sm btn--dark-hairline magnetic-btn"
+                      data-copy-email
+                    >
+                      Copy Email
+                    </button>
+                    <a
+                      href="mailto:2024ad0172@svce.ac.in"
+                      class="contact-mail-link"
+                    >
+                      <span>Open Mail</span>
+                      <span class="channel-arrow" aria-hidden="true">&#8599;</span>
+                    </a>
+                  </div>
+                </div>
+
+                <p class="contact-direct__status">
+                  Based in Chennai, IN (IST) &middot; Available for remote &amp; on-site roles
+                </p>
+              </div>
+
+              <div class="contact-channels" aria-label="Direct profiles and resume">
+                <a
+                  href="https://github.com/agysagyss-glitch"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="contact-channel-row"
+                >
+                  <span class="contact-channel-row__name">GitHub</span>
+                  <span class="contact-channel-row__meta">
+                    <span>@agysagyss-glitch</span>
+                    <span class="channel-arrow" aria-hidden="true">&#8599;</span>
+                  </span>
+                </a>
+
+                <a
+                  href="https://www.linkedin.com/in/santhoshag05"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="contact-channel-row"
+                >
+                  <span class="contact-channel-row__name">LinkedIn</span>
+                  <span class="contact-channel-row__meta">
+                    <span>in/santhoshag05</span>
+                    <span class="channel-arrow" aria-hidden="true">&#8599;</span>
+                  </span>
+                </a>
+
+                <button
+                  type="button"
+                  class="contact-channel-row"
+                  data-resume-open
+                  aria-haspopup="dialog"
+                  aria-controls="resume-modal"
+                >
+                  <span class="contact-channel-row__name">Resume</span>
+                  <span class="contact-channel-row__meta">
+                    <span>Santhosh_AG_Resume.pdf</span>
+                    <span class="channel-arrow" aria-hidden="true">&#8599;</span>
+                  </span>
+                </button>
+              </div>
             </div>
 
-            <dl class="contact-status__list">
-              <div class="contact-status__row">
-                <dt>Location</dt>
-                <dd>Chennai, India</dd>
-              </div>
-              <div class="contact-status__row">
-                <dt>Target Roles</dt>
-                <dd>Data Engineering &bull; Backend APIs &bull; AI/Data</dd>
-              </div>
-            </dl>
-          </aside>
+            <div class="footer-colophon">
+              <span>Santhosh AG &middot; Chennai, India</span>
+              <span>B.Tech AI &amp; Data Science &middot; SVCE</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- View-to-View Progress Stepper Footer -->
+        <nav class="view-stepper" aria-label="View progression">
+          <div class="container view-stepper__inner">
+            <button type="button" class="stepper-back-btn" id="stepper-prev">
+              <span aria-hidden="true">&larr;</span>
+              <span id="stepper-prev-label">Back</span>
+            </button>
+
+            <button type="button" class="progress-next-btn magnetic-btn" id="stepper-next">
+              <span class="progress-next-btn__top">
+                <span class="progress-next-btn__label" id="stepper-next-label">Next: Pipeline DAG &rarr;</span>
+              </span>
+              <span class="progress-next-btn__track" aria-hidden="true">
+                <span class="progress-next-btn__fill" id="stepper-progress-fill"></span>
+              </span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Floating Frosted-Glass Bottom Dock (< 900px) -->
+  <nav class="mobile-dock" aria-label="Mobile view navigation">
+    <a href="#overview" class="dock-link is-active" data-view-target="overview" aria-current="page">
+      <span class="dock-link__label">Home</span>
+    </a>
+    <a href="#pipeline" class="dock-link" data-view-target="pipeline">
+      <span class="dock-link__label">DAG</span>
+    </a>
+    <a href="#systems" class="dock-link" data-view-target="systems">
+      <span class="dock-link__label">Systems</span>
+    </a>
+    <a href="#stack" class="dock-link" data-view-target="stack">
+      <span class="dock-link__label">Spec</span>
+    </a>
+    <a href="#contact" class="dock-link" data-view-target="contact">
+      <span class="dock-link__label">Contact</span>
+    </a>
+  </nav>
+
+  <!-- Resume Preview Modal -->
+  <div class="modal" id="resume-modal" role="dialog" aria-modal="true" aria-labelledby="resume-modal-title" hidden>
+    <div class="modal__backdrop" data-resume-close></div>
+    <div class="modal__dialog modal__dialog--resume">
+      <div class="resume-modal__header">
+        <span class="resume-modal__title" id="resume-modal-title">Santhosh_AG_Resume.pdf</span>
+        <div class="resume-modal__actions">
+          <a href="./Santhosh_AG_Resume.pdf" download class="btn btn--primary btn--sm">
+            Download PDF
+          </a>
+          <a href="./Santhosh_AG_Resume.pdf" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">
+            Open Tab &nearr;
+          </a>
+          <button
+            type="button"
+            class="icon-btn"
+            id="resume-modal-close"
+            aria-label="Close resume preview"
+          >
+            &times;
+          </button>
         </div>
       </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer__inner">
-      <div>
-        <p class="footer__name">Santhosh AG</p>
-        <p class="footer__note">AI &amp; Data Science Undergraduate &bull; SVCE</p>
-      </div>
-      <div class="footer__links">
-        <a href="https://github.com/agysagyss-glitch" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://www.linkedin.com/in/santhoshag05/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="./Santhosh_AG_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
-        <a href="#top">Back to top &uarr;</a>
+      <div class="resume-modal__body">
+        <iframe
+          class="resume-modal__frame"
+          id="resume-modal-frame"
+          title="Santhosh AG Resume PDF Preview"
+          src="about:blank"
+          data-src="./Santhosh_AG_Resume.pdf#view=FitH"
+        ></iframe>
       </div>
     </div>
-  </footer>
+  </div>
+
+  <!-- Sleek Toast Notification -->
+  <div class="toast" id="global-toast" role="status" aria-live="polite" hidden>
+    <span class="pulse-dot" aria-hidden="true"></span>
+    <span id="global-toast-text">Copied 2024ad0172@svce.ac.in to clipboard</span>
+  </div>
 
   <script src="script.js"></script>
 </body>

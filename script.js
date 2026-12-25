@@ -1,145 +1,917 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const navToggle = document.querySelector(".nav__toggle");
-  const navMenu = document.getElementById("nav-menu");
-  const navLinks = Array.from(document.querySelectorAll(".nav__link"));
-  const sections = Array.from(document.querySelectorAll("main section[id]"));
-  const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
-  const skillCards = Array.from(document.querySelectorAll(".skill-card"));
-  const revealItems = Array.from(document.querySelectorAll(".reveal"));
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-  // Mobile navigation toggle
-  if (navToggle && navMenu) {
-    navToggle.addEventListener("click", () => {
-      const isExpanded = navToggle.getAttribute("aria-expanded") === "true";
-      navToggle.setAttribute("aria-expanded", String(!isExpanded));
-      navMenu.classList.toggle("is-open");
+  // 1. Live Chennai IST Clock
+  const clockEls = Array.from(document.querySelectorAll("[data-ist-clock]"));
+  if (clockEls.length > 0) {
+    const formatter = new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
     });
 
-    navMenu.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        navToggle.setAttribute("aria-expanded", "false");
-        navMenu.classList.remove("is-open");
+    const updateClocks = () => {
+      const timeStr = `${formatter.format(new Date())} IST`;
+      clockEls.forEach((el) => {
+        el.textContent = timeStr;
       });
-    });
+    };
 
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && navMenu.classList.contains("is-open")) {
-        navToggle.setAttribute("aria-expanded", "false");
-        navMenu.classList.remove("is-open");
-      }
-    });
+    updateClocks();
+    window.setInterval(updateClocks, 1000);
   }
 
-  // Smooth scrolling for in-page anchor links
-  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener("click", (event) => {
-      const targetId = anchor.getAttribute("href");
-      if (!targetId || targetId === "#") return;
-      const targetEl = document.querySelector(targetId);
-      if (!targetEl) return;
+  // 2. Gemini-Style Push-Over Sidebar (Desktop) & Slide-Over Drawer (Mobile)
+  const workspaceShell = document.getElementById("workspace-shell");
+  const workspaceSidebar = document.getElementById("workspace-sidebar");
+  const sidebarBackdrop = document.getElementById("sidebar-backdrop");
+  const sidebarToggles = Array.from(document.querySelectorAll("[data-sidebar-toggle]"));
 
+  const isMobileViewport = () => window.innerWidth < 900;
+
+  let renderDagSvgFn = null;
+  let activeViewKey = "overview";
+
+  const applyDesktopSidebarState = (collapsed) => {
+    document.documentElement.classList.remove("sidebar-collapsed-init");
+    if (workspaceShell) {
+      workspaceShell.classList.toggle("sidebar-collapsed", collapsed);
+    }
+    sidebarToggles.forEach((btn) => {
+      btn.setAttribute("aria-expanded", String(!collapsed));
+    });
+    if (prefersReducedMotion && activeViewKey === "pipeline" && renderDagSvgFn) {
+      window.requestAnimationFrame(() => renderDagSvgFn());
+    }
+  };
+
+  const closeMobileSidebar = () => {
+    if (!workspaceShell) return;
+    workspaceShell.classList.remove("is-mobile-sidebar-open");
+    sidebarToggles.forEach((btn) => btn.setAttribute("aria-expanded", "false"));
+  };
+
+  const railTooltip = document.getElementById("rail-tooltip");
+
+  const hideRailTooltip = () => {
+    if (railTooltip) {
+      railTooltip.hidden = true;
+    }
+  };
+
+  const showRailTooltip = (targetEl) => {
+    if (!railTooltip || isMobileViewport() || !workspaceShell?.classList.contains("sidebar-collapsed")) {
+      hideRailTooltip();
+      return;
+    }
+    const text = targetEl.dataset.tooltip;
+    if (!text) return;
+    const rect = targetEl.getBoundingClientRect();
+    railTooltip.textContent = text;
+    railTooltip.style.top = `${Math.round(rect.top + rect.height / 2)}px`;
+    railTooltip.hidden = false;
+  };
+
+  const toggleSidebar = () => {
+    if (!workspaceShell) return;
+    hideRailTooltip();
+
+    if (isMobileViewport()) {
+      const opening = !workspaceShell.classList.contains("is-mobile-sidebar-open");
+      workspaceShell.classList.toggle("is-mobile-sidebar-open", opening);
+      sidebarToggles.forEach((btn) => btn.setAttribute("aria-expanded", String(opening)));
+      return;
+    }
+
+    const willCollapse = !workspaceShell.classList.contains("sidebar-collapsed");
+    applyDesktopSidebarState(willCollapse);
+    try {
+      localStorage.setItem("portfolio-sidebar", willCollapse ? "collapsed" : "open");
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  };
+
+  // Collapsed Desktop Icon-Rail Hover Tooltips
+  document.querySelectorAll("[data-tooltip]").forEach((el) => {
+    el.addEventListener("mouseenter", () => showRailTooltip(el));
+    el.addEventListener("focus", () => showRailTooltip(el));
+    el.addEventListener("mouseleave", hideRailTooltip);
+    el.addEventListener("blur", hideRailTooltip);
+    el.addEventListener("click", hideRailTooltip);
+  });
+
+  // Sync persisted desktop collapsed state cleanly on load
+  try {
+    const savedSidebar = localStorage.getItem("portfolio-sidebar");
+    const isCollapsed = savedSidebar === "collapsed";
+    applyDesktopSidebarState(isCollapsed);
+    if (isMobileViewport()) {
+      sidebarToggles.forEach((btn) => btn.setAttribute("aria-expanded", "false"));
+    }
+  } catch {
+    applyDesktopSidebarState(false);
+  }
+
+  sidebarToggles.forEach((btn) => {
+    btn.addEventListener("click", toggleSidebar);
+  });
+
+  sidebarBackdrop?.addEventListener("click", closeMobileSidebar);
+
+  workspaceSidebar?.addEventListener("transitionend", (event) => {
+    if (event.target === workspaceSidebar && event.propertyName === "width" && activeViewKey === "pipeline" && renderDagSvgFn) {
+      renderDagSvgFn();
+    }
+  });
+
+  // 2b. Dark / Light Theme Toggle with Persistence
+  const themeToggleBtns = Array.from(document.querySelectorAll("[data-theme-toggle]"));
+
+  const applyTheme = (theme) => {
+    const isDark = theme === "dark";
+    if (isDark) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    themeToggleBtns.forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(isDark));
+      btn.setAttribute(
+        "aria-label",
+        isDark ? "Switch to Light Mode" : "Switch to Dark Mode"
+      );
+    });
+  };
+
+  applyTheme(
+    document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"
+  );
+
+  themeToggleBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextTheme =
+        document.documentElement.getAttribute("data-theme") === "dark"
+          ? "light"
+          : "dark";
+      applyTheme(nextTheme);
+      try {
+        localStorage.setItem("portfolio-theme", nextTheme);
+      } catch {
+        // Ignore storage errors in restricted contexts
+      }
+    });
+  });
+
+  // 3. SPA View Switcher, URL Hash Router, & Progress Stepper
+  const mainViews = [
+    { key: "overview", slug: "Overview", label: "Overview", short: "Overview" },
+    { key: "pipeline", slug: "Pipeline DAG", label: "Pipeline DAG", short: "Pipeline DAG" },
+    { key: "systems", slug: "Systems", label: "Systems", short: "Systems" },
+    { key: "stack", slug: "Stack & Spec", label: "Stack & Spec", short: "Stack & Spec" },
+    { key: "contact", slug: "Contact", label: "Contact", short: "Contact" },
+  ];
+  const allViews = {
+    overview: mainViews[0],
+    pipeline: mainViews[1],
+    systems: mainViews[2],
+    stack: mainViews[3],
+    contact: mainViews[4],
+    profile: { key: "profile", slug: "Profile", label: "Profile", short: "Profile" },
+  };
+  const validViewKeys = new Set(Object.keys(allViews));
+
+  const viewPanes = Array.from(document.querySelectorAll(".view-pane[data-view]"));
+  const navTargets = Array.from(document.querySelectorAll("[data-view-target]"));
+  const topbarBreadcrumb = document.getElementById("topbar-breadcrumb");
+  const stepperPrev = document.getElementById("stepper-prev");
+  const stepperPrevLabel = document.getElementById("stepper-prev-label");
+  const stepperNext = document.getElementById("stepper-next");
+  const stepperNextLabel = document.getElementById("stepper-next-label");
+  const stepperProgressFill = document.getElementById("stepper-progress-fill");
+
+  // Overview-only Text Scramble Utility (preserves child styling & punctuation)
+  const SCRAMBLE_GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_·";
+  const overviewEyebrow = document.querySelector('#overview .eyebrow');
+  const overviewHeadline = document.querySelector('#overview .hero__headline');
+  const scrambleRecords = new WeakMap();
+  let activeScrambleFrames = [];
+
+  const getScrambleNodes = (rootEl) => {
+    if (!rootEl) return [];
+    if (scrambleRecords.has(rootEl)) {
+      return scrambleRecords.get(rootEl);
+    }
+
+    rootEl.setAttribute("data-original", rootEl.textContent || "");
+    rootEl.querySelectorAll("em").forEach((emEl) => {
+      emEl.setAttribute("data-original", emEl.textContent || "");
+    });
+
+    const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let current = walker.nextNode();
+    let offset = 0;
+    while (current) {
+      const text = current.nodeValue || "";
+      if (text.length > 0) {
+        nodes.push({ node: current, original: text, start: offset, length: text.length });
+        offset += text.length;
+      }
+      current = walker.nextNode();
+    }
+    scrambleRecords.set(rootEl, nodes);
+    return nodes;
+  };
+
+  const restoreScrambleTarget = (rootEl) => {
+    if (!rootEl) return;
+    const nodes = getScrambleNodes(rootEl);
+    nodes.forEach((entry) => {
+      if (entry.node.nodeValue !== entry.original) {
+        entry.node.nodeValue = entry.original;
+      }
+    });
+    rootEl.style.minHeight = "";
+  };
+
+  const cancelOverviewScramble = () => {
+    activeScrambleFrames.forEach((frameId) => window.cancelAnimationFrame(frameId));
+    activeScrambleFrames = [];
+    restoreScrambleTarget(overviewEyebrow);
+    restoreScrambleTarget(overviewHeadline);
+  };
+
+  const scrambleText = (rootEl, duration = 500) => {
+    if (!rootEl || prefersReducedMotion) return;
+    const nodes = getScrambleNodes(rootEl);
+    const totalLength = nodes.reduce((sum, entry) => sum + entry.length, 0);
+    if (!totalLength) return;
+
+    // Lock settled height to prevent vertical wrap jitter while decoding
+    restoreScrambleTarget(rootEl);
+    const settledHeight = rootEl.getBoundingClientRect().height;
+    if (settledHeight > 0) {
+      rootEl.style.minHeight = `${Math.ceil(settledHeight)}px`;
+    }
+
+    let startTime = null;
+    let lastGlyphTick = -1;
+    let cachedNoise = [];
+
+    const tick = (timestamp) => {
+      if (startTime === null) startTime = timestamp;
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      const revealedCount = Math.floor(progress * totalLength);
+      const glyphTick = Math.floor(elapsed / 32);
+
+      if (glyphTick !== lastGlyphTick) {
+        lastGlyphTick = glyphTick;
+        cachedNoise = Array.from({ length: totalLength }, () =>
+          SCRAMBLE_GLYPHS[Math.floor(Math.random() * SCRAMBLE_GLYPHS.length)]
+        );
+      }
+
+      nodes.forEach((entry) => {
+        let out = "";
+        for (let i = 0; i < entry.length; i += 1) {
+          const globalIndex = entry.start + i;
+          const ch = entry.original[i];
+          if (globalIndex < revealedCount || /[\s.,;:!?—–\-·]/.test(ch)) {
+            out += ch;
+          } else {
+            out += cachedNoise[globalIndex] || SCRAMBLE_GLYPHS[0];
+          }
+        }
+        entry.node.nodeValue = out;
+      });
+
+      if (progress < 1) {
+        const nextFrameId = window.requestAnimationFrame(tick);
+        activeScrambleFrames.push(nextFrameId);
+      } else {
+        restoreScrambleTarget(rootEl);
+      }
+    };
+
+    const initialFrameId = window.requestAnimationFrame(tick);
+    activeScrambleFrames.push(initialFrameId);
+  };
+
+  const triggerOverviewScramble = () => {
+    cancelOverviewScramble();
+    if (prefersReducedMotion) return;
+    scrambleText(overviewEyebrow, 450);
+    scrambleText(overviewHeadline, 650);
+  };
+
+  // Capture original text immediately on init
+  getScrambleNodes(overviewEyebrow);
+  getScrambleNodes(overviewHeadline);
+
+  const getViewFromHash = () => {
+    const raw = window.location.hash.replace(/^#/, "").trim().toLowerCase();
+    return validViewKeys.has(raw) ? raw : "overview";
+  };
+
+  const workspaceMain = document.getElementById("workspace-main");
+  const workspaceTopbar = document.querySelector(".workspace-topbar");
+  let viewTransitionTimer = null;
+  let viewSettleTimer = null;
+  let topbarSweepTimer = null;
+
+  const triggerTopbarSweep = () => {
+    if (!workspaceTopbar) return;
+    window.clearTimeout(topbarSweepTimer);
+    workspaceTopbar.classList.remove("is-sweeping");
+    void workspaceTopbar.offsetWidth;
+    workspaceTopbar.classList.add("is-sweeping");
+    topbarSweepTimer = window.setTimeout(() => {
+      topbarSweepTimer = null;
+      workspaceTopbar.classList.remove("is-sweeping");
+    }, 480);
+  };
+
+  const enterViewPane = (targetPane, viewKey, { animate = true } = {}) => {
+    cancelOverviewScramble();
+
+    viewPanes.forEach((pane) => {
+      const isTarget = pane === targetPane;
+      pane.classList.remove("view-exiting", "view-entering");
+      pane.classList.toggle("view-active", isTarget);
+      pane.hidden = !isTarget;
+    });
+
+    if (workspaceMain) workspaceMain.scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: "auto" });
+
+    if (!targetPane) return;
+
+    if (animate) {
+      targetPane.classList.remove("view-entering");
+      void targetPane.offsetWidth;
+      targetPane.classList.add("view-entering");
+
+      if (viewKey === "overview") {
+        triggerOverviewScramble();
+      }
+
+      viewSettleTimer = window.setTimeout(() => {
+        viewSettleTimer = null;
+        targetPane.classList.remove("view-entering");
+      }, 500);
+    }
+
+    if (viewKey === "pipeline" && typeof renderDagSvgFn === "function") {
+      window.requestAnimationFrame(() => renderDagSvgFn());
+    }
+  };
+
+  const switchView = (requestedKey, { updateHash = true, immediate = false } = {}) => {
+    const viewKey = validViewKeys.has(requestedKey) ? requestedKey : "overview";
+    const meta = allViews[viewKey] || mainViews[0];
+    const mainIndex = mainViews.findIndex((v) => v.key === viewKey);
+    const targetPane = viewPanes.find((pane) => pane.dataset.view === viewKey);
+    if (!targetPane) return;
+
+    const currentVisiblePane = viewPanes.find((pane) => !pane.hidden);
+    const hasPendingTransition =
+      viewTransitionTimer !== null ||
+      (currentVisiblePane && currentVisiblePane.classList.contains("view-exiting"));
+
+    if (!immediate && !hasPendingTransition && currentVisiblePane === targetPane) {
+      if (isMobileViewport()) closeMobileSidebar();
+      return;
+    }
+
+    window.clearTimeout(viewTransitionTimer);
+    viewTransitionTimer = null;
+    window.clearTimeout(viewSettleTimer);
+    viewSettleTimer = null;
+
+    activeViewKey = viewKey;
+
+    navTargets.forEach((el) => {
+      const isActive = el.dataset.viewTarget === viewKey;
+      el.classList.toggle("is-active", isActive);
+      if (isActive) {
+        el.setAttribute("aria-current", "page");
+      } else {
+        el.removeAttribute("aria-current");
+      }
+    });
+
+    if (topbarBreadcrumb) topbarBreadcrumb.textContent = meta.slug;
+
+    // Update interactive Progress Stepper
+    if (stepperPrev && stepperPrevLabel && stepperNext && stepperNextLabel) {
+      if (viewKey === "profile") {
+        stepperPrev.classList.remove("is-edge-hidden");
+        stepperPrev.disabled = false;
+        stepperPrev.dataset.stepTarget = "overview";
+        stepperPrevLabel.textContent = "Back to Overview";
+
+        stepperNext.dataset.stepTarget = "overview";
+        if (stepperProgressFill) stepperProgressFill.style.width = "0%";
+        stepperNextLabel.textContent = "Start: Overview →";
+      } else {
+        const prevMeta = mainIndex > 0 ? mainViews[mainIndex - 1] : null;
+        stepperPrev.classList.toggle("is-edge-hidden", !prevMeta);
+        stepperPrev.disabled = !prevMeta;
+        stepperPrev.dataset.stepTarget = prevMeta ? prevMeta.key : "";
+        stepperPrevLabel.textContent = prevMeta ? `Back: ${prevMeta.short}` : "Back";
+
+        const pct = Math.round(((mainIndex + 1) / mainViews.length) * 100);
+        const isLast = mainIndex === mainViews.length - 1;
+        const nextMeta = isLast ? mainViews[0] : mainViews[mainIndex + 1];
+
+        stepperNext.dataset.stepTarget = nextMeta.key;
+        if (stepperProgressFill) {
+          stepperProgressFill.style.width = `${pct}%`;
+        }
+        stepperNextLabel.textContent = isLast
+          ? "Back to Overview ↺"
+          : `Next: ${nextMeta.short} →`;
+      }
+    }
+
+    if (updateHash && window.location.hash !== `#${viewKey}`) {
+      window.location.hash = `#${viewKey}`;
+    }
+
+    if (isMobileViewport()) {
+      closeMobileSidebar();
+    }
+
+    if (immediate || !currentVisiblePane || currentVisiblePane === targetPane) {
+      enterViewPane(targetPane, viewKey, { animate: true });
+      return;
+    }
+
+    // Phase 1: Blur-fade exit on outgoing view (180ms) + 2px top teal progress sweep
+    triggerTopbarSweep();
+    viewPanes.forEach((pane) => {
+      if (pane !== currentVisiblePane) {
+        pane.classList.remove("view-exiting", "view-entering", "view-active");
+        pane.hidden = true;
+      }
+    });
+    currentVisiblePane.classList.remove("view-entering", "view-exiting");
+    void currentVisiblePane.offsetWidth;
+    currentVisiblePane.classList.add("view-exiting");
+
+    viewTransitionTimer = window.setTimeout(() => {
+      viewTransitionTimer = null;
+      if (activeViewKey !== viewKey) return;
+      enterViewPane(targetPane, viewKey, { animate: true });
+    }, 180);
+  };
+
+  document.querySelectorAll("[data-view-target], [data-view-trigger]").forEach((el) => {
+    el.addEventListener("click", (event) => {
+      const targetKey = el.dataset.viewTrigger || el.dataset.viewTarget;
+      if (!targetKey || !validViewKeys.has(targetKey)) return;
       event.preventDefault();
-      targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      closeMoreMenu();
+      switchView(targetKey, { updateHash: true });
     });
   });
 
-  // Highlight active navigation link based on scroll position
-  if ("IntersectionObserver" in window && sections.length > 0) {
-    const sectionObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const activeId = entry.target.getAttribute("id");
-          navLinks.forEach((link) => {
-            const matches = link.getAttribute("href") === `#${activeId}`;
-            link.classList.toggle("is-active", matches);
-          });
-        });
-      },
-      { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
-    );
+  [stepperPrev, stepperNext].forEach((btn) => {
+    btn?.addEventListener("click", () => {
+      const target = btn.dataset.stepTarget;
+      if (target && validViewKeys.has(target)) {
+        switchView(target, { updateHash: true });
+      }
+    });
+  });
 
-    sections.forEach((section) => sectionObserver.observe(section));
+  window.addEventListener("hashchange", () => {
+    const hashKey = getViewFromHash();
+    if (hashKey !== activeViewKey) {
+      switchView(hashKey, { updateHash: false });
+    }
+  });
+
+  // 4. Origin-Aware Three-Dot (⋮) Menu in Top-Right
+  const moreMenuBtn = document.getElementById("more-menu-btn");
+  const moreMenuDropdown = document.getElementById("more-menu-dropdown");
+
+  function closeMoreMenu() {
+    if (!moreMenuBtn || !moreMenuDropdown) return;
+    moreMenuDropdown.classList.remove("is-open");
+    moreMenuBtn.setAttribute("aria-expanded", "false");
   }
 
-  // Interactive skill category filtering
-  filterButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const filter = button.dataset.filter || "all";
+  function openMoreMenu() {
+    if (!moreMenuBtn || !moreMenuDropdown) return;
+    moreMenuDropdown.classList.add("is-open");
+    moreMenuBtn.setAttribute("aria-expanded", "true");
+  }
 
-      filterButtons.forEach((btn) => btn.classList.toggle("is-active", btn === button));
+  if (moreMenuBtn && moreMenuDropdown) {
+    moreMenuBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const isOpen = moreMenuDropdown.classList.contains("is-open");
+      if (isOpen) {
+        closeMoreMenu();
+      } else {
+        openMoreMenu();
+      }
+    });
 
-      skillCards.forEach((card) => {
-        const matches = filter === "all" || card.dataset.category === filter;
-        card.classList.toggle("is-hidden", !matches);
-        if (matches) {
-          card.classList.add("is-visible");
-        }
+    moreMenuDropdown.addEventListener("click", (event) => {
+      const clickedItem = event.target.closest(".more-menu-item");
+      if (clickedItem) {
+        closeMoreMenu();
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (
+        moreMenuDropdown.classList.contains("is-open") &&
+        !event.target.closest("#more-menu-wrap")
+      ) {
+        closeMoreMenu();
+      }
+    });
+  }
+
+  // 5. Selective Magnetic Hover Effect (±7px max, disabled on touch devices)
+  if (hasFinePointer && !prefersReducedMotion) {
+    document.querySelectorAll(".magnetic-btn").forEach((btn) => {
+      btn.addEventListener("mousemove", (event) => {
+        const rect = btn.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const relX = (event.clientX - rect.left) / rect.width - 0.5;
+        const relY = (event.clientY - rect.top) / rect.height - 0.5;
+        const pullX = Math.max(-7, Math.min(7, relX * 14)).toFixed(2);
+        const pullY = Math.max(-7, Math.min(7, relY * 14)).toFixed(2);
+        btn.style.transform = `translate3d(${pullX}px, ${pullY}px, 0)`;
+      });
+
+      btn.addEventListener("mouseleave", () => {
+        btn.style.transform = "translate3d(0, 0, 0)";
       });
     });
+  }
+
+  // 6. Interactive Data Pipeline DAG & Node Inspector
+  const dagData = {
+    ingest: {
+      id: "01_INGEST",
+      role: "Data Extraction & Ingestion",
+      stageRole:
+        "Extract raw market and environmental feeds from public REST endpoints into typed intermediate structures.",
+      tools: "Python, REST APIs, JSON/CSV Parsing, Pandas",
+      focus:
+        "Nested payload flattening, retry backoff on transient errors, and deterministic raw-to-tabular parsing.",
+      filename: "ingest_pipeline.py",
+      lang: "PYTHON",
+      code: `def normalize_feed(payload: dict) -> dict:
+    return {
+        "asset": payload["symbol"].upper(),
+        "price_usd": float(payload["market_data"]["usd"]),
+        "status": "VALID",
+    }`,
+    },
+    transform: {
+      id: "02_TRANSFORM",
+      role: "SQL Modeling & Schema Validation",
+      stageRole:
+        "Enforce strict data types and relational constraints before committing cleaned records to persistent tables.",
+      tools: "SQL (SQLite), Pydantic Schema Validation, NumPy",
+      focus:
+        "Normalized table definitions, parameterized queries, null-handling, and deduplicated batch writes.",
+      filename: "validate_records.sql",
+      lang: "SQL",
+      code: `SELECT source_name,
+       COUNT(*) AS valid_rows,
+       MAX(ingested_at) AS last_sync
+FROM telemetry_records
+WHERE validation_status = 'VALID'
+GROUP BY source_name;`,
+    },
+    serve: {
+      id: "03_SERVE",
+      role: "API Serving & Backend Systems",
+      stageRole:
+        "Expose validated analytical datasets and CRUD endpoints through typed, low-latency backend services.",
+      tools: "FastAPI, REST APIs, Java Sockets / RPC, Swagger/OpenAPI",
+      focus:
+        "Predictable HTTP contracts, Pydantic request/response models, and concurrent multi-threaded I/O.",
+      filename: "serve_api.py",
+      lang: "FASTAPI",
+      code: `@app.get("/expenses/summary")
+def category_summary(category: str) -> dict:
+    rows = query_sqlite("SELECT SUM(amount) FROM expenses WHERE category = ?", (category,))
+    return {"category": category, "total_inr": rows[0] or 0.0}`,
+    },
+    observe: {
+      id: "04_OBSERVE",
+      role: "Monitoring & Reproducible Workflows",
+      stageRole:
+        "Track pipeline run health, surface structured verification outputs, and maintain clean repository workflows.",
+      tools: "Git, GitHub, Structured Logging, OpenAPI Docs, Jupyter",
+      focus:
+        "Reproducible CLI runs, exception audit trails, clean commit history, and clear technical documentation.",
+      filename: "run_health.py",
+      lang: "OBSERVE",
+      code: `def log_run(pipeline: str, rows: int, ok: bool) -> None:
+    status = "200 OK" if ok else "RETRY"
+    logger.info("%s | rows=%d | status=%s", pipeline, rows, status)`,
+    },
+  };
+
+  const dagCanvas = document.getElementById("dag-canvas");
+  const dagSvg = document.getElementById("dag-svg");
+  const dagNodes = Array.from(document.querySelectorAll(".dag-node"));
+  const inspectorEls = {
+    id: document.getElementById("inspector-id"),
+    role: document.getElementById("inspector-role"),
+    stageRole: document.getElementById("inspector-stage-role"),
+    tools: document.getElementById("inspector-tools"),
+    focus: document.getElementById("inspector-focus"),
+    filename: document.getElementById("inspector-filename"),
+    lang: document.getElementById("inspector-lang"),
+    code: document.getElementById("inspector-code"),
+  };
+
+  const nodeOrder = ["ingest", "transform", "serve", "observe"];
+  let activeNodeKey = "ingest";
+  let packetAnimationId = null;
+  let packetCircles = [];
+
+  const updateInspector = (key) => {
+    const info = dagData[key];
+    if (!info) return;
+    if (inspectorEls.id) inspectorEls.id.textContent = info.id;
+    if (inspectorEls.role) inspectorEls.role.textContent = info.role;
+    if (inspectorEls.stageRole) inspectorEls.stageRole.textContent = info.stageRole;
+    if (inspectorEls.tools) inspectorEls.tools.textContent = info.tools;
+    if (inspectorEls.focus) inspectorEls.focus.textContent = info.focus;
+    if (inspectorEls.filename) inspectorEls.filename.textContent = info.filename;
+    if (inspectorEls.lang) inspectorEls.lang.textContent = info.lang;
+    if (inspectorEls.code) inspectorEls.code.textContent = info.code;
+  };
+
+  const renderDagSvg = () => {
+    if (!dagCanvas || !dagSvg) return;
+    const canvasRect = dagCanvas.getBoundingClientRect();
+    if (canvasRect.width === 0 || canvasRect.height === 0) return;
+
+    dagSvg.setAttribute("viewBox", `0 0 ${canvasRect.width} ${canvasRect.height}`);
+    dagSvg.innerHTML = "";
+    packetCircles = [];
+
+    if (window.innerWidth <= 600) return;
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const activeIndex = nodeOrder.indexOf(activeNodeKey);
+
+    for (let i = 0; i < dagNodes.length - 1; i += 1) {
+      const fromRect = dagNodes[i].getBoundingClientRect();
+      const toRect = dagNodes[i + 1].getBoundingClientRect();
+      const sameRow = Math.abs(fromRect.top - toRect.top) < 20;
+      let d;
+
+      if (sameRow) {
+        const x1 = fromRect.right - canvasRect.left;
+        const y1 = fromRect.top + fromRect.height / 2 - canvasRect.top;
+        const x2 = toRect.left - canvasRect.left;
+        const y2 = toRect.top + toRect.height / 2 - canvasRect.top;
+        const dx = Math.max(Math.abs(x2 - x1) * 0.5, 24);
+        d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+      } else {
+        const x1 = fromRect.left + fromRect.width / 2 - canvasRect.left;
+        const y1 = fromRect.bottom - canvasRect.top;
+        const x2 = toRect.left + toRect.width / 2 - canvasRect.left;
+        const y2 = toRect.top - canvasRect.top;
+        const dy = Math.max(Math.abs(y2 - y1) * 0.55, 20);
+        d = `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+      }
+
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", d);
+      const isHighlighted = i === activeIndex || i + 1 === activeIndex;
+      path.setAttribute("class", `dag-edge${isHighlighted ? " is-highlighted" : ""}`);
+      dagSvg.appendChild(path);
+
+      if (!prefersReducedMotion) {
+        const dot = document.createElementNS(svgNS, "circle");
+        dot.setAttribute("r", isHighlighted ? "3" : "2.2");
+        dot.setAttribute("class", "dag-packet");
+        dagSvg.appendChild(dot);
+        packetCircles.push({ dot, path, offset: i * 0.32 });
+      }
+    }
+  };
+
+  renderDagSvgFn = renderDagSvg;
+
+  const animatePackets = (timestamp) => {
+    if (prefersReducedMotion) return;
+    if (activeViewKey === "pipeline" && packetCircles.length > 0) {
+      const progressBase = (timestamp % 2800) / 2800;
+      packetCircles.forEach(({ dot, path, offset }) => {
+        const length = path.getTotalLength();
+        if (!length) return;
+        const t = (progressBase + offset) % 1;
+        const pt = path.getPointAtLength(t * length);
+        dot.setAttribute("cx", pt.x.toFixed(1));
+        dot.setAttribute("cy", pt.y.toFixed(1));
+      });
+    }
+    packetAnimationId = window.requestAnimationFrame(animatePackets);
+  };
+
+  if (dagNodes.length > 0) {
+    dagNodes.forEach((node) => {
+      node.addEventListener("click", () => {
+        const key = node.dataset.node;
+        if (!key || !dagData[key]) return;
+        activeNodeKey = key;
+
+        dagNodes.forEach((btn) => {
+          const selected = btn === node;
+          btn.classList.toggle("is-active", selected);
+          btn.setAttribute("aria-selected", String(selected));
+        });
+
+        updateInspector(key);
+        renderDagSvg();
+      });
+    });
+
+    updateInspector(activeNodeKey);
+
+    if ("ResizeObserver" in window && dagCanvas) {
+      const ro = new ResizeObserver(() => {
+        if (activeViewKey === "pipeline") renderDagSvg();
+      });
+      ro.observe(dagCanvas);
+    } else {
+      window.addEventListener("resize", () => {
+        if (activeViewKey === "pipeline") renderDagSvg();
+      });
+    }
+
+    if (!prefersReducedMotion && packetAnimationId === null) {
+      packetAnimationId = window.requestAnimationFrame(animatePackets);
+    }
+  }
+
+  // Initialize view from URL hash (defaults to #overview)
+  const initialView = getViewFromHash();
+  try {
+    if (!window.location.hash && window.history && typeof window.history.replaceState === "function") {
+      window.history.replaceState(null, "", `#${initialView}`);
+    }
+  } catch {
+    // Ignore history restrictions on non-HTTP origins
+  }
+  switchView(initialView, { updateHash: false, immediate: true });
+
+  // 7. Systems & Projects Expandable Architecture Drawers
+  const systemTriggers = Array.from(document.querySelectorAll(".system-row__trigger"));
+  systemTriggers.forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      const drawerId = trigger.getAttribute("aria-controls");
+      const drawer = drawerId ? document.getElementById(drawerId) : null;
+      if (!drawer) return;
+
+      const nextExpanded = trigger.getAttribute("aria-expanded") !== "true";
+      trigger.setAttribute("aria-expanded", String(nextExpanded));
+      drawer.hidden = !nextExpanded;
+    });
   });
 
-  // Subtle reveal animation on scroll
-  if ("IntersectionObserver" in window && revealItems.length > 0) {
-    const revealObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.12 }
-    );
+  // 8. One-Click Email Copy + Global Toast
+  const globalToast = document.getElementById("global-toast");
+  const globalToastText = document.getElementById("global-toast-text");
+  let toastTimerId = null;
 
-    revealItems.forEach((item) => revealObserver.observe(item));
-  } else {
-    revealItems.forEach((item) => item.classList.add("is-visible"));
-  }
+  const showToast = (message) => {
+    if (!globalToast || !globalToastText) return;
+    globalToastText.textContent = message;
+    globalToast.hidden = false;
+    window.clearTimeout(toastTimerId);
+    toastTimerId = window.setTimeout(() => {
+      globalToast.hidden = true;
+    }, 2200);
+  };
 
-  // Bot-safe click-to-copy email button with brief "Copied!" confirmation
-  const copyEmailBtn = document.getElementById("copy-email-btn");
-  const copyEmailLabel = document.getElementById("copy-email-label");
-  if (copyEmailBtn && copyEmailLabel) {
-    let resetTimerId = null;
+  const copyEmail = async () => {
+    const email = "2024ad0172@svce.ac.in";
+    let copied = false;
 
-    copyEmailBtn.addEventListener("click", async () => {
-      // Construct email dynamically at click time so plain-text email is absent from HTML
-      const localPart = ["2024ad", "0172"].join("");
-      const domainPart = ["svce", "ac", "in"].join(".");
-      const email = `${localPart}@${domainPart}`;
-
-      let copied = false;
-      if (navigator.clipboard && window.isSecureContext) {
-        try {
-          await navigator.clipboard.writeText(email);
-          copied = true;
-        } catch {
-          copied = false;
-        }
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(email);
+        copied = true;
+      } catch {
+        copied = false;
       }
+    }
 
-      if (!copied) {
-        const helper = document.createElement("textarea");
-        helper.value = email;
-        helper.setAttribute("readonly", "");
-        helper.style.position = "fixed";
-        helper.style.opacity = "0";
-        document.body.appendChild(helper);
-        helper.select();
-        copied = document.execCommand("copy");
-        document.body.removeChild(helper);
-      }
+    if (!copied) {
+      const helper = document.createElement("textarea");
+      helper.value = email;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+      helper.select();
+      copied = document.execCommand("copy");
+      document.body.removeChild(helper);
+    }
 
-      if (copied) {
-        copyEmailLabel.textContent = "Copied!";
-        copyEmailBtn.classList.add("is-copied");
-        window.clearTimeout(resetTimerId);
-        resetTimerId = window.setTimeout(() => {
-          copyEmailLabel.textContent = "Copy Email";
-          copyEmailBtn.classList.remove("is-copied");
-        }, 2000);
-      }
+    if (copied) {
+      showToast(`Copied ${email} to clipboard`);
+    }
+    return copied;
+  };
+
+  document.querySelectorAll("[data-copy-email]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      copyEmail();
     });
-  }
+  });
+
+  // 9. Resume Preview Modal
+  const resumeModal = document.getElementById("resume-modal");
+  const resumeFrame = document.getElementById("resume-modal-frame");
+  const resumeCloseBtn = document.getElementById("resume-modal-close");
+  let lastTriggerEl = null;
+
+  const openResumeModal = (triggerEl = null) => {
+    if (!resumeModal || !resumeFrame) return;
+    lastTriggerEl = triggerEl || document.activeElement;
+    const targetSrc = resumeFrame.dataset.src;
+    if (targetSrc && resumeFrame.getAttribute("src") !== targetSrc) {
+      resumeFrame.setAttribute("src", targetSrc);
+    }
+    resumeModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    window.requestAnimationFrame(() => resumeCloseBtn?.focus());
+  };
+
+  const closeResumeModal = () => {
+    if (!resumeModal || resumeModal.hidden) return;
+    resumeModal.hidden = true;
+    document.body.style.overflow = "";
+    if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
+      lastTriggerEl.focus();
+    }
+  };
+
+  document.querySelectorAll("[data-resume-open]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      closeMoreMenu();
+      openResumeModal(btn);
+    });
+  });
+
+  resumeCloseBtn?.addEventListener("click", closeResumeModal);
+  resumeModal?.querySelectorAll("[data-resume-close]").forEach((el) => {
+    el.addEventListener("click", closeResumeModal);
+  });
+
+  // 10. Global Keyboard Handlers (Escape for overlays + 1-5 view switching)
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      if (moreMenuDropdown?.classList.contains("is-open")) {
+        closeMoreMenu();
+        moreMenuBtn?.focus();
+      } else if (resumeModal && !resumeModal.hidden) {
+        closeResumeModal();
+      } else if (workspaceShell?.classList.contains("is-mobile-sidebar-open")) {
+        closeMobileSidebar();
+      }
+      return;
+    }
+
+    const activeTag = document.activeElement?.tagName;
+    const isTyping =
+      activeTag === "INPUT" ||
+      activeTag === "TEXTAREA" ||
+      document.activeElement?.isContentEditable;
+
+    if (
+      !isTyping &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      (!resumeModal || resumeModal.hidden)
+    ) {
+      const digitIndex = Number.parseInt(event.key, 10) - 1;
+      if (digitIndex >= 0 && digitIndex < mainViews.length && event.key === String(digitIndex + 1)) {
+        switchView(mainViews[digitIndex].key, { updateHash: true });
+      }
+    }
+  });
 });
